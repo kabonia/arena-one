@@ -1,6 +1,5 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { decideAction } from "@/app/(app)/admin/actions";
 import { ActionForm, FormInput, FormSelect, FormTextarea, SubmitButton } from "@/components/forms/action-form";
@@ -18,9 +17,8 @@ const OUTCOMES = [["CONFIRM", "Подтвердить"], ["WAITLIST", "В лис
 /** Слева данные человека, под ними мнение агента. Неуверенные поля выделены рамкой и словами. */
 export function ReviewForm({ id, fields, categories, free }: { id: string; fields: ReviewField[]; categories: string[]; free: number }) {
   const [outcome, setOutcome] = useState<string>("");
-  const router = useRouter();
   return (
-    <ActionForm action={decideAction.bind(null, id)} success="Решение сохранено" onSuccess={() => router.push("/admin/review")} label="Решение по заявке" className="space-y-8">
+    <ActionForm action={decideAction.bind(null, id)} success="Решение сохранено" label="Решение по заявке" className="space-y-8">
       <div className="grid gap-4 md:grid-cols-2">
         {fields.map((f) => {
           const common = { name: f.key, label: f.label, defaultValue: f.human ?? "", optional: f.key === "middleName" };

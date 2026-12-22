@@ -1,5 +1,6 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { changePassword, changePasswordSchema, inviteParent, inviteParentSchema, profileSchema, revokeSessions, updateProfile } from "@/lib/auth/account";
 import { authorize } from "@/lib/auth/guards";
@@ -14,7 +15,10 @@ export async function saveProfileAction(form: FormData): Promise<Result<unknown>
   const actor = await anyone();
   if (!actor.ok) return actor;
   const input = parseInput(profileSchema, formToObject(form));
-  return input.ok ? updateProfile(actor.data, input.data) : input;
+  if (!input.ok) return input;
+  const result = await updateProfile(actor.data, input.data);
+  if (result.ok) revalidatePath("/profile");
+  return result;
 }
 
 export async function changePasswordAction(form: FormData): Promise<Result<unknown>> {
@@ -37,7 +41,10 @@ export async function inviteParentAction(form: FormData): Promise<Result<unknown
   const limited = await limitByIp("token", "parent");
   if (limited) return limited;
   const input = parseInput(inviteParentSchema, formToObject(form));
-  return input.ok ? inviteParent(actor.data, input.data) : input;
+  if (!input.ok) return input;
+  const result = await inviteParent(actor.data, input.data);
+  if (result.ok) revalidatePath("/profile");
+  return result;
 }
 
 export async function revokeAllAction() {

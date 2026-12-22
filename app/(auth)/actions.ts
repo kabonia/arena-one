@@ -1,6 +1,7 @@
 "use server";
 
 import { AuthError } from "next-auth";
+import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { after } from "next/server";
 import { z } from "zod";
@@ -94,7 +95,10 @@ export async function onboardCoachAction(form: FormData): Promise<Result<unknown
   if (actor?.role !== "COACH") return fail("FORBIDDEN", "Недостаточно прав");
   if (actor.onboarded) redirect("/onboarding");
   const input = parseInput(coachOnboardingSchema, formToObject(form));
-  return input.ok ? onboardCoach(actor, input.data) : input;
+  if (!input.ok) return input;
+  const done = await onboardCoach(actor, input.data);
+  if (done.ok) revalidatePath("/onboarding");
+  return done;
 }
 
 export async function logoutAction() {

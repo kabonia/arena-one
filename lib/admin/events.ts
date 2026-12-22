@@ -68,6 +68,7 @@ export async function saveEvent(actor: Actor, id: string | null, input: z.output
 export const bulkSchema = z.object({ op: z.enum(["publish", "unpublish", "delete"], { error: "Выберите действие" }), ids: z.union([z.string(), z.array(z.string())], { error: "Отметьте мероприятия" }).transform((v) => [v].flat()).pipe(z.array(z.string()).min(1).max(50)) });
 export type EventOp = z.output<typeof bulkSchema>["op"];
 export const EVENT_OPS: Record<EventOp, string> = { publish: "Опубликовать", unpublish: "Снять с публикации", delete: "Удалить" };
+export const EVENT_DONE: Record<EventOp, string> = { publish: "Опубликовано, уже в календаре", unpublish: "Снято с публикации", delete: "Удалено" };
 
 export const previewEvents = (ids: string[]) =>
   db.event.findMany({ where: { id: { in: ids }, deletedAt: null }, orderBy: { startDate: "asc" }, include: { _count: { select: { bookings: { where: { status: { in: [...TAKEN] } } } } } } });

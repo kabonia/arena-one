@@ -1,7 +1,8 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { createContext, useContext, useRef, useState, useTransition, type ComponentProps, type ReactNode } from "react";
+import { callAction } from "@/components/forms/call-action";
+import { useErrorFocus } from "@/components/forms/use-error-focus";
 import { Button } from "@/components/ui/button";
 import { CheckField, ErrorSummary, InputField, SelectField, TextareaField } from "@/components/ui/field";
 import { useToast } from "@/components/ui/toast";
@@ -16,39 +17,27 @@ type Props = { action: FormAction; children: ReactNode; success?: string; classN
 
 /**
  * Форма поверх server action. Ввод не теряется при ошибке: действие вызываем сами,
- * потому что <form action> в React 19 очищает поля.
+ * потому что <form action> в React 19 очищает поля. Свежие данные страницы приходят
+ * с ответом действия, для этого оно вызывает revalidatePath.
  */
 export function ActionForm({ action, children, success, className, resetOnSuccess, onSuccess, label }: Props) {
   const [error, setError] = useState<AppError | null>(null);
   const [pending, start] = useTransition();
   const ref = useRef<HTMLFormElement>(null);
   const toast = useToast();
-  const router = useRouter();
+  useErrorFocus(ref, error);
 
   const run = () => start(async () => {
     const form = ref.current;
     if (!form) return;
-    let result: Result<unknown>;
-    try {
-      result = await action(new FormData(form));
-    } catch (e) {
-      // redirect() из действия приходит исключением и должен дойти до роутера
-      if (e instanceof Error && "digest" in e && String(e.digest).startsWith("NEXT_")) throw e;
-      toast({ tone: "error", text: "Не сохранилось: нет связи. Данные на месте.", retry: run });
-      return;
-    }
-    // Действие закончилось редиректом: ответа нет
-    if (!result) return;
-    if (!result.ok) {
-      setError(result.error);
-      requestAnimationFrame(() => (form.querySelector<HTMLElement>("[aria-invalid='true']") ?? form.querySelector<HTMLElement>("[data-error-summary]"))?.focus());
-      return;
-    }
+    const result = await callAction(() => action(new FormData(form)));
+    if (result === null) return toast({ tone: "error", text: "Не сохранилось: нет связи. Данные на месте.", retry: run });
+    if (result !== "moved" && !result.ok) return setError(result.error);
+    if (success) toast({ tone: "ok", text: success });
+    if (result === "moved") return;
     setError(null);
     if (resetOnSuccess) form.reset();
-    if (success) toast({ tone: "ok", text: success });
     onSuccess?.();
-    router.refresh();
   });
 
   return (

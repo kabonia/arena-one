@@ -10,7 +10,8 @@ type Draft = { at: number; step: number; values: Partial<ApplicationInput> };
 /** Черновик в localStorage на 7 дней. Согласия не храним: их дают заново. */
 export function useDraft(eventId: string, form: UseFormReturn<ApplicationInput, unknown, ApplicationPayload>, step: number, setStep: (n: number) => void) {
   const key = `arena-one:apply:${eventId}`;
-  const [restored, setRestored] = useState(false);
+  /** Шаг, на котором нашли черновик: там и предлагаем начать заново. */
+  const [restoredAt, setRestoredAt] = useState<number | null>(null);
   const ready = useRef(false);
   const currentStep = useRef(step);
 
@@ -26,8 +27,9 @@ export function useDraft(eventId: string, form: UseFormReturn<ApplicationInput, 
       const draft = JSON.parse(localStorage.getItem(key) ?? "null") as Draft | null;
       if (draft && Date.now() - draft.at < TTL_MS) {
         form.reset(draft.values as ApplicationInput);
-        setStep(Math.min(3, Math.max(0, draft.step)));
-        setRestored(true);
+        const at = Math.min(3, Math.max(0, draft.step));
+        setStep(at);
+        setRestoredAt(at);
       } else localStorage.removeItem(key);
     } catch { localStorage.removeItem(key); }
     ready.current = true;
@@ -40,9 +42,9 @@ export function useDraft(eventId: string, form: UseFormReturn<ApplicationInput, 
   const clear = useCallback(() => {
     ready.current = false;
     localStorage.removeItem(key);
-    setRestored(false);
+    setRestoredAt(null);
     setStep(0);
     setTimeout(() => { ready.current = true; }, 0);
   }, [key, setStep]);
-  return { restored, clear };
+  return { restoredAt, clear };
 }

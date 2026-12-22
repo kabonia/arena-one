@@ -68,6 +68,7 @@ export const adminProducts = () => db.merchProduct.findMany({ orderBy: { sort: "
 
 export const preorderBulkSchema = z.object({ op: z.enum(["CONFIRMED", "CANCELLED"], { error: "Выберите действие" }), ids: z.union([z.string(), z.array(z.string())], { error: "Отметьте предзаказы" }).transform((v) => [v].flat()).pipe(z.array(z.string()).min(1).max(100)) });
 export const PREORDER_OPS = { CONFIRMED: "Подтвердить", CANCELLED: "Отменить" } as const;
+export const PREORDER_DONE = { CONFIRMED: "Предзаказы подтверждены", CANCELLED: "Предзаказы отменены" } as const;
 export const previewPreorders = (ids: string[]) => db.preorder.findMany({ where: { id: { in: ids } }, include: { user: { select: { firstName: true, lastName: true } }, variant: { include: { product: { select: { title: true } } } } } });
 export async function applyToPreorders(actor: Actor, { op, ids }: z.output<typeof preorderBulkSchema>): Promise<Result<{ count: number }>> {
   return db.$transaction(async (tx) => {

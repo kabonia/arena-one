@@ -1,8 +1,9 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useRef, useState, useTransition } from "react";
 import { recordMetricsAction } from "@/app/(app)/coach/actions";
+import { callAction } from "@/components/forms/call-action";
+import { useErrorFocus } from "@/components/forms/use-error-focus";
 import { Button } from "@/components/ui/button";
 import { ErrorSummary, FieldError } from "@/components/ui/field";
 import { useToast } from "@/components/ui/toast";
@@ -18,17 +19,16 @@ export function MetricsForm({ athleteId }: { athleteId: string }) {
   const [pending, start] = useTransition();
   const form = useRef<HTMLFormElement>(null);
   const toast = useToast();
-  const router = useRouter();
+  useErrorFocus(form, error);
 
   const save = () => start(async () => {
-    const result = await recordMetricsAction(athleteId, new FormData(form.current!)).catch(() => null);
-    if (!result) return toast({ tone: "error", text: "Не сохранилось: нет связи. Числа на месте.", retry: save });
-    if (!result.ok) { setError(result.error); return; }
+    const result = await callAction(() => recordMetricsAction(athleteId, new FormData(form.current!)));
+    if (result === null || result === "moved") return toast({ tone: "error", text: "Не сохранилось: нет связи. Числа на месте.", retry: save });
+    if (!result.ok) return setError(result.error);
     setError(null);
     form.current!.reset();
     const { records, unlocked } = result.data;
     toast({ tone: "ok", text: ["Метрики сохранены", records.length && `рекорд: ${records.map((r) => METRICS[r].label.toLowerCase()).join(", ")}`, unlocked.length && `открыто: ${unlocked.join(", ")}`].filter(Boolean).join(". ") });
-    router.refresh();
   });
 
   const field = (type: (typeof METRIC_TYPES)[number]) => {
@@ -48,7 +48,7 @@ export function MetricsForm({ athleteId }: { athleteId: string }) {
     <form ref={form} noValidate aria-label="Ввод метрик" className="space-y-5" onSubmit={(e) => { e.preventDefault(); save(); }}>
       {error && <ErrorSummary message={error.fields?.form ?? error.message} />}
       <div className="grid grid-cols-2 gap-x-4 gap-y-5 md:grid-cols-3">{FIRST.map(field)}</div>
-      <details><summary className="flex min-h-11 items-center font-semibold text-accent">Схватки и готовность</summary><div className="mt-2 grid grid-cols-2 gap-x-4 gap-y-5 md:grid-cols-4">{REST.map(field)}</div></details>
+      <details open={REST.some((type) => error?.fields?.[type]) || undefined}><summary className="flex min-h-11 items-center font-semibold text-accent">Схватки и готовность</summary><div className="mt-2 grid grid-cols-2 gap-x-4 gap-y-5 md:grid-cols-4">{REST.map(field)}</div></details>
       <Button type="submit" size="full" loading={pending}>Сохранить метрики</Button>
     </form>
   );

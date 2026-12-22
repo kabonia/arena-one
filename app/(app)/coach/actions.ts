@@ -17,7 +17,10 @@ async function forAthlete<S extends z.ZodType, T>(athleteId: string, resource: R
   if (!actor.ok) return actor;
   if (typeof athleteId !== "string" || !(await canAccessAthlete(actor.data, athleteId, resource, action))) return fail("FORBIDDEN", "Это не ваш спортсмен");
   const input = parseInput(schema, raw);
-  return input.ok ? run(actor.data, input.data) : input;
+  if (!input.ok) return input;
+  const result = await run(actor.data, input.data);
+  if (result.ok && action === "write") revalidatePath("/coach", "layout");
+  return result;
 }
 
 export async function recordMetricsAction(athleteId: string, form: FormData) {
@@ -52,5 +55,8 @@ export async function announceAction(eventId: string, form: FormData) {
   const actor = await authorize("COACH", "ADMIN");
   if (!actor.ok) return actor;
   const input = parseInput(announcementSchema, formToObject(form));
-  return input.ok ? announce(actor.data, String(eventId), input.data.body) : input;
+  if (!input.ok) return input;
+  const result = await announce(actor.data, String(eventId), input.data.body);
+  if (result.ok) revalidatePath("/coach", "layout");
+  return result;
 }

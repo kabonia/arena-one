@@ -57,7 +57,10 @@ export async function draftAction(form: FormData) {
 }
 
 export async function decideAction(applicationId: string, form: FormData) {
-  return run(reviewSchema, formToObject(form), (actor, input) => decideByAdmin(actor, id.parse(applicationId), input), EVENTS_TAG);
+  const result = await run(reviewSchema, formToObject(form), (actor, input) => decideByAdmin(actor, id.parse(applicationId), input), EVENTS_TAG);
+  // Сразу к следующей заявке
+  if (result.ok) redirect("/admin/review");
+  return result;
 }
 
 export async function bulkUsersAction(form: FormData) {

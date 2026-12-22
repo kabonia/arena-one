@@ -31,6 +31,7 @@ export async function getUser(id: string) {
 
 export const userBulkSchema = z.object({ op: z.enum(["block", "unblock"], { error: "Выберите действие" }), ids: z.union([z.string(), z.array(z.string())], { error: "Отметьте людей" }).transform((v) => [v].flat()).pipe(z.array(z.string()).min(1).max(100)) });
 export const USER_OPS = { block: "Заблокировать", unblock: "Разблокировать" } as const;
+export const USER_DONE = { block: "Доступ закрыт", unblock: "Доступ открыт" } as const;
 export const previewUsers = (ids: string[]) => db.user.findMany({ where: { id: { in: ids }, deletedAt: null }, select: { id: true, firstName: true, lastName: true, role: true, status: true }, orderBy: { lastName: "asc" } });
 
 export async function applyToUsers(actor: Actor, { op, ids }: z.output<typeof userBulkSchema>): Promise<Result<{ count: number }>> {

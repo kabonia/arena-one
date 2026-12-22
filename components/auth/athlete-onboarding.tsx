@@ -2,9 +2,12 @@
 
 import { useRef, useState, useTransition } from "react";
 import { onboardAthleteAction } from "@/app/(auth)/actions";
+import { callAction } from "@/components/forms/call-action";
+import { useErrorFocus } from "@/components/forms/use-error-focus";
 import { Button } from "@/components/ui/button";
 import { CheckField, ErrorSummary, FieldError, InputField, SelectField } from "@/components/ui/field";
 import { Progress } from "@/components/ui/progress";
+import { useToast } from "@/components/ui/toast";
 import type { AppError } from "@/lib/result";
 import { AGE_RANGE_TEXT, isAdultToday } from "@/lib/judo/age-groups";
 import { RANK_LABELS } from "@/lib/judo/ranks";
@@ -23,6 +26,8 @@ export function AthleteOnboarding({ starters }: { starters: { code: string; name
   const [pending, start] = useTransition();
   const form = useRef<HTMLFormElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
+  const toast = useToast();
+  useErrorFocus(form, error);
   const err = (name: string) => error?.fields?.[name];
 
   const go = (n: number) => { setStep(n); requestAnimationFrame(() => heading.current?.focus()); };
@@ -32,20 +37,17 @@ export function AthleteOnboarding({ starters }: { starters: { code: string; name
   };
   const next = () => {
     const fields = missing(STEPS[step]!.fields);
-    if (Object.keys(fields).length) {
-      setError({ code: "VALIDATION", message: "Заполни всё на этом шаге", fields });
-      requestAnimationFrame(() => form.current?.querySelector<HTMLElement>("[aria-invalid='true']")?.focus());
-      return;
-    }
+    if (Object.keys(fields).length) return setError({ code: "VALIDATION", message: "Заполни всё на этом шаге", fields });
     setError(null);
     go(step + 1);
   };
   const submit = () => start(async () => {
-    const result = await onboardAthleteAction(new FormData(form.current!));
-    if (!result || result.ok) return;
+    const result = await callAction(() => onboardAthleteAction(new FormData(form.current!)));
+    if (result === null) return toast({ tone: "error", text: "Не сохранилось: нет связи. Ответы на месте.", retry: submit });
+    if (result === "moved" || result.ok) return;
     setError(result.error);
     const bad = STEPS.findIndex((s) => s.fields.some((f) => result.error.fields?.[f]));
-    if (bad >= 0) go(bad);
+    if (bad >= 0) setStep(bad);
   });
 
   return (
