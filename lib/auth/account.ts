@@ -4,6 +4,7 @@ import { z } from "zod";
 import { audit } from "@/lib/audit";
 import type { Actor } from "@/lib/auth/guards";
 import { hashPassword, passwordSchema, verifyPassword } from "@/lib/auth/password";
+import { hit } from "@/lib/auth/rate-limit";
 import { consumeToken, issueToken } from "@/lib/auth/tokens";
 import { today, dateOnly } from "@/lib/dates";
 import { db } from "@/lib/db";
@@ -38,6 +39,8 @@ export async function registerUser(input: z.output<typeof registerSchema>): Prom
 /** Ответ всегда один и тот же: существование email не раскрываем. */
 export const forgotSchema = z.object({ email });
 export async function requestReset(input: z.output<typeof forgotSchema>) {
+  // Молча: иначе по ответу видно, какие адреса у нас есть, а чужую почту можно завалить письмами
+  if (!(await hit("recoveryEmail", input.email))) return;
   const user = await db.user.findUnique({ where: { email: input.email } });
   if (!user || user.deletedAt || user.status === "BLOCKED") return;
   // Пароля ещё нет: шлём приглашение, а не сброс

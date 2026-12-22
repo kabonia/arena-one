@@ -4,12 +4,15 @@ import { getRedis } from "@/lib/redis";
 import { log } from "@/lib/log";
 import { fail } from "@/lib/result";
 
+/** На сборе вся команда сидит в одной сети отеля, поэтому по IP лимиты мягкие, а по email жёсткий. */
 export const LIMITS = {
   login: { max: 10, windowSec: 600 },
-  register: { max: 5, windowSec: 3600 },
-  recovery: { max: 5, windowSec: 3600 },
-  application: { max: 8, windowSec: 3600 },
-  token: { max: 20, windowSec: 3600 },
+  loginIp: { max: 120, windowSec: 600 },
+  register: { max: 60, windowSec: 3600 },
+  recovery: { max: 20, windowSec: 3600 },
+  recoveryEmail: { max: 3, windowSec: 3600 },
+  application: { max: 30, windowSec: 3600 },
+  token: { max: 60, windowSec: 3600 },
 } as const;
 export type LimitName = keyof typeof LIMITS;
 

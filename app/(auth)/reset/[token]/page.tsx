@@ -7,5 +7,6 @@ export const metadata: Metadata = { title: "Новый пароль", robots: { 
 
 export default async function ResetPage({ params }: { params: Promise<{ token: string }> }) {
   const token = decodeURIComponent((await params).token);
-  return <SetPassword title="Новый пароль" token={token} valid={!!(await peekToken(token, "PASSWORD_RESET"))} action={resetPasswordAction} />;
+  const found = await peekToken(token, "PASSWORD_RESET");
+  return <SetPassword title="Новый пароль" token={token} valid={found !== null} action={resetPasswordAction} />;
 }

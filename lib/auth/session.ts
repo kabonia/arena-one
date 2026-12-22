@@ -20,7 +20,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         const parsed = credentials.safeParse(raw);
         if (!parsed.success) return null;
         const { email, password } = parsed.data;
-        if (!(await hit("login", `ip:${ipFrom(request.headers)}`)) || !(await hit("login", `email:${email}`))) throw new RateLimited();
+        if (!(await hit("loginIp", ipFrom(request.headers))) || !(await hit("login", email))) throw new RateLimited();
         const user = await db.user.findUnique({ where: { email } });
         const valid = await verifyPassword(user?.passwordHash, password);
         if (!user || !valid || user.deletedAt || user.status === "BLOCKED" || user.role === "AGENT") return null;

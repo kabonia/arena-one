@@ -2,14 +2,16 @@
 
 import { AuthError } from "next-auth";
 import { redirect } from "next/navigation";
+import { after } from "next/server";
 import { z } from "zod";
 import {
   athleteOnboardingSchema, coachOnboardingSchema, forgotSchema, onboardAthlete, onboardCoach, registerSchema, registerUser, requestReset, setPasswordByToken, setPasswordSchema,
 } from "@/lib/auth/account";
-import { getActor } from "@/lib/auth/guards";
+import { actorByEmail, getActor, homeOf } from "@/lib/auth/guards";
 import { safeNext } from "@/lib/auth/permissions";
 import { limitByIp } from "@/lib/auth/rate-limit";
 import { signIn, signOut } from "@/lib/auth/session";
+import { log } from "@/lib/log";
 import { fail, ok, type Result } from "@/lib/result";
 import { formToObject, parseInput } from "@/lib/validation";
 
@@ -24,13 +26,19 @@ async function enter(email: string, password: string): Promise<Result<null>> {
   }
 }
 
+/** Ведём сразу в нужный раздел: редирект действия на /me оставил бы /me в адресной строке. */
+async function land(email: string, next?: string): Promise<never> {
+  const target = safeNext(next);
+  redirect(target === "/me" ? homeOf(await actorByEmail(email)) : target);
+}
+
 const loginSchema = z.object({ email: z.string({ error: "Введите email" }).trim(), password: z.string({ error: "Введите пароль" }), next: z.string().optional() });
 export async function loginAction(form: FormData): Promise<Result<unknown>> {
   const input = parseInput(loginSchema, formToObject(form));
   if (!input.ok) return input;
   const entered = await enter(input.data.email, input.data.password);
   if (!entered.ok) return entered;
-  redirect(safeNext(input.data.next));
+  return land(input.data.email, input.data.next);
 }
 
 export async function registerAction(form: FormData): Promise<Result<unknown>> {
@@ -50,7 +58,8 @@ export async function forgotAction(form: FormData): Promise<Result<unknown>> {
   if (limited) return limited;
   const input = parseInput(forgotSchema, formToObject(form));
   if (!input.ok) return input;
-  await requestReset(input.data);
+  // После ответа: по времени ожидания нельзя понять, есть ли такой адрес
+  after(() => requestReset(input.data).catch((error: unknown) => log.error("auth.reset_failed", { error })));
   redirect("/forgot?sent=1");
 }
 
@@ -63,7 +72,7 @@ async function setPassword(kind: "INVITE" | "PASSWORD_RESET", form: FormData): P
   if (!done.ok) return done;
   const entered = await enter(done.data.email, input.data.password);
   if (!entered.ok) return entered;
-  redirect("/me");
+  return land(done.data.email);
 }
 export async function acceptInviteAction(form: FormData) { return setPassword("INVITE", form); }
 export async function resetPasswordAction(form: FormData) { return setPassword("PASSWORD_RESET", form); }

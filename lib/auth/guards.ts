@@ -2,23 +2,32 @@ import "server-only";
 import type { Prisma, Role } from "@prisma/client";
 import { redirect } from "next/navigation";
 import { cache } from "react";
-import { scopeOf, type Action, type Resource } from "@/lib/auth/permissions";
+import { HOME, scopeOf, type Action, type Resource } from "@/lib/auth/permissions";
 import { auth } from "@/lib/auth/session";
 import { db } from "@/lib/db";
 import { fail, ok, type Result } from "@/lib/result";
 
 export type Actor = { id: string; role: Exclude<Role, "AGENT">; firstName: string; lastName: string; status: "ACTIVE" | "PENDING"; onboarded: boolean };
 
-/** Роль и статус всегда из БД. Токен говорит только, кто это и не отозван ли он. */
-export async function loadActor(userId: string, sessionVersion: number): Promise<Actor | null> {
-  const user = await db.user.findUnique({
-    where: { id: userId },
-    include: { athleteProfile: { select: { onboardedAt: true } }, coachProfile: { select: { userId: true } } },
-  });
-  if (!user || user.deletedAt || user.status === "BLOCKED" || user.role === "AGENT" || user.sessionVersion !== sessionVersion) return null;
+const actorInclude = { athleteProfile: { select: { onboardedAt: true } }, coachProfile: { select: { userId: true } } } satisfies Prisma.UserInclude;
+type ActorRow = Prisma.UserGetPayload<{ include: typeof actorInclude }>;
+
+function toActor(user: ActorRow | null): Actor | null {
+  if (!user || user.deletedAt || user.status === "BLOCKED" || user.role === "AGENT") return null;
   const onboarded = user.role === "ATHLETE" ? !!user.athleteProfile?.onboardedAt : user.role === "COACH" ? !!user.coachProfile : true;
   return { id: user.id, role: user.role, firstName: user.firstName, lastName: user.lastName, status: user.status, onboarded };
 }
+
+/** Роль и статус всегда из БД. Токен говорит только, кто это и не отозван ли он. */
+export async function loadActor(userId: string, sessionVersion: number): Promise<Actor | null> {
+  const user = await db.user.findUnique({ where: { id: userId }, include: actorInclude });
+  return user?.sessionVersion === sessionVersion ? toActor(user) : null;
+}
+/** Только сразу после проверки пароля: права даёт сессия, а не email. */
+export const actorByEmail = async (email: string) => toActor(await db.user.findUnique({ where: { email: email.trim().toLowerCase() }, include: actorInclude }));
+
+/** Куда вести после входа. */
+export const homeOf = (actor: Pick<Actor, "role" | "onboarded"> | null) => (!actor ? "/login" : actor.onboarded ? HOME[actor.role] : "/onboarding");
 
 export const getActor = cache(async (): Promise<Actor | null> => {
   const session = await auth();
