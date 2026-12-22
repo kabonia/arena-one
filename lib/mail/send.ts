@@ -1,4 +1,5 @@
 import "server-only";
+import { randomUUID } from "node:crypto";
 import { mkdir, writeFile } from "node:fs/promises";
 import nodemailer from "nodemailer";
 import { getEnv } from "@/lib/env";
@@ -14,7 +15,8 @@ export async function sendMail(mail: Mail): Promise<boolean> {
       await nodemailer.createTransport(SMTP_URL, { connectionTimeout: 10_000, socketTimeout: 15_000 } as object).sendMail({ from: MAIL_FROM, ...mail });
     } else {
       await mkdir(".mail", { recursive: true });
-      await writeFile(`.mail/${Date.now()}-${mail.to.replace(/[^\w.@-]/g, "_")}.txt`, `To: ${mail.to}\nSubject: ${mail.subject}\n\n${mail.text}\n`);
+      // Одному адресу за миллисекунду может уйти два письма: решение и приглашение
+      await writeFile(`.mail/${Date.now()}-${randomUUID().slice(0, 8)}-${mail.to.replace(/[^\w.@-]/g, "_")}.txt`, `To: ${mail.to}\nSubject: ${mail.subject}\n\n${mail.text}\n`);
     }
     return true;
   } catch (error) {

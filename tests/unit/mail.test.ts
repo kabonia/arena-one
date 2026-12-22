@@ -13,7 +13,7 @@ describe("отправка", () => {
   it("без SMTP_URL письмо остаётся на диске", async () => {
     expect(await sendMail({ ...mail, to: "a/../b@example.test" })).toBe(true);
     expect(mkdir).toHaveBeenCalledWith(".mail", { recursive: true });
-    expect(vi.mocked(writeFile).mock.calls[0]).toEqual([expect.stringMatching(/^\.mail\/\d+-a_\.\._b@example\.test\.txt$/), expect.stringContaining("Subject: Тема")]);
+    expect(vi.mocked(writeFile).mock.calls[0]).toEqual([expect.stringMatching(/^\.mail\/\d+-[0-9a-f]{8}-a_\.\._b@example\.test\.txt$/), expect.stringContaining("Subject: Тема")]);
     expect(nodemailer.createTransport).not.toHaveBeenCalled();
   });
   it("с SMTP_URL уходит через сервер", async () => {
