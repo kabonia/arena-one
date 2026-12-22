@@ -14,10 +14,10 @@ export function ListTools({ action, q, placeholder, selects, hidden = {} }: { ac
       <label className="col-span-2 md:flex-1"><span className="mb-1.5 block font-semibold">Поиск</span><input type="search" name="q" defaultValue={q} placeholder={placeholder} className={controlClass} /></label>
       {selects.map((s) => (
         <label key={s.name} className="min-w-0"><span className="mb-1.5 block font-semibold">{s.label}</span>
-          <select name={s.name} defaultValue={s.value ?? ""} className={controlClass}>{s.options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}</select>
+          <select name={s.name} defaultValue={s.value ?? ""} className={cn(controlClass, "px-2 text-base")}>{s.options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}</select>
         </label>
       ))}
-      <Button type="submit" variant="outline" className={cn("max-md:col-span-2")}><Search aria-hidden />Показать</Button>
+      <Button type="submit" variant="outline" className="max-md:col-span-2"><Search aria-hidden />Показать</Button>
     </form>
   );
 }

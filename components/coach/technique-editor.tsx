@@ -18,7 +18,7 @@ export function TechniqueEditor({ athleteId, items }: { athleteId: string; items
   return (
     <div className="grid gap-8 lg:grid-cols-2">{[...new Set(items.map((i) => i.group))].map((group) => (
       <div key={group}><h3 className="mb-2 text-xl font-bold">{group}</h3>{shown.filter((t) => t.group === group).map((t) => (
-        <fieldset key={t.id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-t border-line py-2.5">
+        <fieldset key={t.id} className="flex flex-col gap-2 border-t border-line py-2.5 sm:flex-row sm:items-center sm:justify-between">
           <legend className="sr-only">{t.name}</legend>
           <span aria-hidden><span className="font-semibold">{t.name}</span><span className="block text-[0.9375rem] text-muted">{t.level ? TECHNIQUE_LEVELS[t.level] : "Без оценки"}</span></span>
           <span className="flex gap-1">{[1, 2, 3, 4, 5].map((n) => (

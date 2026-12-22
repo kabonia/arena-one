@@ -13,7 +13,7 @@ export const formatDate = (d: Date) => date.format(d);
 export const formatDayMonth = (d: Date) => dayMonth.format(d);
 export const formatDateTime = (d: Date) => dateTime.format(d);
 export const formatWeekday = (d: Date) => weekday.format(d);
-export const formatPercent = (share: number) => `${decimal.format(share * 100)} %`;
+export const formatPercent = (share: number) => `${decimal.format(share * 100)}\u00a0%`;
 
 export const formatDateRange = (from: Date, to: Date) =>
   from.getTime() === to.getTime() ? formatDate(from) : `${formatDate(from)} – ${formatDate(to)}`;
@@ -28,6 +28,9 @@ export const count = (n: number, forms: [string, string, string]) => `${decimal.
 export const fullName = (u: { firstName: string; lastName: string }) => `${u.lastName} ${u.firstName}`;
 /** Для лидерборда: имя и первая буква фамилии, чтобы не светить полные данные детей. */
 export const shortName = (u: { firstName: string; lastName: string }) => `${u.firstName} ${u.lastName.slice(0, 1)}.`;
+
+/** +79000000300 → +7 900 000-03-00. Незнакомый формат показываем как есть. */
+export const formatPhone = (phone: string) => phone.replace(/^\+7(\d{3})(\d{3})(\d{2})(\d{2})$/, "+7\u00a0$1\u00a0$2-$3-$4");
 
 export const maskEmail = (email: string) => email.replace(/^(.).*(@.*)$/, "$1***$2");
 export const maskPhone = (phone: string) => (phone.length > 4 ? `***${phone.slice(-2)}` : "***");

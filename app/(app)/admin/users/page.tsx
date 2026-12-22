@@ -28,7 +28,7 @@ export default async function UsersPage({ searchParams }: { searchParams: Search
         { name: "sort", label: "Порядок", value: filter.sort, options: [{ value: "name", label: "По фамилии" }, { value: "new", label: "Сначала новые" }] },
       ]} />
       {items.length ? <BulkForm action="/admin/users/confirm" ops={USER_OPS}>{items.map((u) => (
-        <BulkRow key={u.id} id={u.id} name={fullName(u)}><div className="flex flex-wrap items-start justify-between gap-2"><div className="min-w-0"><Link href={`/admin/users/${u.id}`} className="inline-flex min-h-9 items-center text-lg font-bold hover:text-accent">{fullName(u)}</Link><p className="break-words text-muted">{ROLE_LABELS[u.role]}, {u.email}</p></div><Status tone={USER_STATUS[u.status].tone}>{USER_STATUS[u.status].label}</Status></div></BulkRow>
+        <BulkRow key={u.id} id={u.id} name={fullName(u)}><div className="flex flex-col items-start gap-2 sm:flex-row sm:justify-between"><div className="min-w-0"><Link href={`/admin/users/${u.id}`} className="inline-flex min-h-9 items-center text-lg font-bold hover:text-accent">{fullName(u)}</Link><p className="break-words text-muted">{ROLE_LABELS[u.role]}, {u.email}</p></div><Status tone={USER_STATUS[u.status].tone}>{USER_STATUS[u.status].label}</Status></div></BulkRow>
       ))}</BulkForm> : <EmptyState title="Никого не нашли" text="Проверьте написание или снимите фильтры." />}
       <Pagination page={filter.page} pages={pages} base="/admin/users" params={filter} />
       <section className="mt-14 max-w-2xl"><SectionTitle lead="Придёт письмо со ссылкой, пароль человек задаст сам.">Пригласить</SectionTitle>

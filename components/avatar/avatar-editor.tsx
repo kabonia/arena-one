@@ -5,6 +5,7 @@ import { Ban, Lock } from "lucide-react";
 import { useEffect, useState, useTransition } from "react";
 import { saveAvatarAction } from "@/app/(app)/cabinet/avatar/actions";
 import { Button } from "@/components/ui/button";
+import { Strip } from "@/components/ui/strip";
 import { useToast } from "@/components/ui/toast";
 import { itemsOf, RARITY_LABELS, SLOT_LABELS, SLOTS, type CatalogItem, type Loadout, type Slot } from "@/lib/avatar/catalog";
 import { composeSvg, describeLoadout, innerSvg, legendaryCount, MAX_LEGENDARY } from "@/lib/avatar/compose";
@@ -79,15 +80,15 @@ export function AvatarEditor({ saved, owned, layers: initial }: { saved: Loadout
       </div>
 
       <div className="min-w-0">
-        <div role="group" aria-label="Часть образа" className="no-scrollbar -mx-5 flex gap-2 overflow-x-auto px-5 py-1 lg:mx-0 lg:flex-wrap lg:px-0">
+        <Strip role="group" aria-label="Часть образа" className="lg:mx-0 lg:flex-wrap lg:px-0">
           {ORDER.map((s) => <button key={s} type="button" aria-pressed={s === slot} onClick={() => { setSlot(s); setMessage(""); setFailed(false); }} className="min-h-11 shrink-0 border-2 border-line px-3.5 font-semibold aria-pressed:border-blue aria-pressed:bg-blue aria-pressed:text-white">{SLOT_LABELS[s]}</button>)}
-        </div>
+        </Strip>
         <fieldset className="mt-3 min-w-0">
           <legend className="sr-only">{SLOT_LABELS[slot]}</legend>
           {failed ? <div className="flex min-h-48 flex-col items-start justify-center gap-3"><p>Предметы не загрузились: нет связи.</p><Button variant="outline" onClick={() => setFailed(false)}>Загрузить ещё раз</Button></div> : (
-            <div className="no-scrollbar -mx-5 flex snap-x gap-3 overflow-x-auto px-5 py-1.5 lg:mx-0 lg:grid lg:grid-cols-4 lg:overflow-visible lg:px-0">
+            <Strip key={slot} className="snap-x scroll-px-5 gap-3 py-1.5 lg:mx-0 lg:grid lg:grid-cols-4 lg:overflow-visible lg:px-0">
               {items.map((item) => <Item key={item.code} item={item} art={layers[item.code]} open={mine.has(item.code)} chosen={current[slot] === item.code} onChoose={() => choose(item)} />)}
-            </div>
+            </Strip>
           )}
         </fieldset>
         <p role="status" className="min-h-10 pt-2 leading-snug text-muted">{message}</p>

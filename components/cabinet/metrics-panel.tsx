@@ -2,6 +2,7 @@
 
 import dynamic from "next/dynamic";
 import { useState } from "react";
+import { Strip } from "@/components/ui/strip";
 import type { Series } from "@/lib/athletes/queries";
 import { formatDate, formatNumber } from "@/lib/format";
 
@@ -16,13 +17,13 @@ export function MetricsPanel({ series }: { series: Series[] }) {
   const delta = last - first;
   return (
     <div>
-      <div role="radiogroup" aria-label="Показатель" className="no-scrollbar -mx-5 mb-6 flex gap-2 overflow-x-auto px-5 py-1">
+      <Strip role="radiogroup" aria-label="Показатель" className="mb-6">
         {series.map((s) => (
           <label key={s.type} className="flex min-h-11 shrink-0 items-center border-2 border-line px-3.5 font-semibold has-checked:border-blue has-checked:bg-blue has-checked:text-white has-focus-visible:outline-3 has-focus-visible:outline-offset-1 has-focus-visible:outline-blue">
             <input type="radio" name="metric" className="sr-only" checked={s.type === current.type} onChange={() => setType(s.type)} />{s.label}
           </label>
         ))}
-      </div>
+      </Strip>
       <p className="flex flex-wrap items-baseline gap-x-3" aria-live="polite"><span className="display text-6xl">{formatNumber(last)}</span><span className="text-lg text-muted">{current.unit}</span>{current.points.length > 1 && <span className="font-semibold">{delta === 0 ? "без изменений" : `${delta > 0 ? "+" : "−"}${formatNumber(Math.abs(delta))} за период`}</span>}</p>
       <div className="mt-4">{current.points.length > 1 ? <MetricChart series={current} /> : <p className="text-muted">График появится со второй записи.</p>}</div>
       <details className="mt-3"><summary className="flex min-h-11 items-center font-semibold text-accent">Показать таблицей</summary>

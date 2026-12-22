@@ -36,7 +36,7 @@ export default async function EventPage({ params }: Props) {
     <>
       <div className="on-dark bg-navy">
         <div className="diagonal relative">
-          <Image src={event.coverImage} alt="" fill priority sizes="100vw" className="object-cover opacity-60" />
+          <Image src={event.coverImage} alt="" fill priority sizes="100vw" className="object-cover object-[50%_25%] opacity-60" />
           <div className="shell over-diagonal flex min-h-[24rem] flex-col justify-end pb-8 pt-20 md:min-h-[30rem]">
             <p className="caps mb-3">{EVENT_TYPE_LABELS[event.type]} / {event.city}</p>
             <h1 className="display max-w-[14ch] text-6xl md:text-8xl">{event.title}</h1>

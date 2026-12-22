@@ -4,6 +4,7 @@ import { Accent, SectionTitle } from "@/components/brand/section-title";
 import { Leaderboard } from "@/components/cabinet/leaderboard";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
+import { Strip } from "@/components/ui/strip";
 import { getLeaderboard, leaderboardEvents } from "@/lib/athletes/queries";
 import { canSeeLeaderboard, requirePage } from "@/lib/auth/guards";
 import { formatDateRange } from "@/lib/format";
@@ -19,7 +20,7 @@ export default async function LeaderboardPage({ searchParams }: { searchParams: 
   return (
     <>
       <SectionTitle as="h1" lead={`${event.title}, ${formatDateRange(event.startDate, event.endDate)}. Считается только XP с этого сбора.`}>Лидеры <Accent>сбора</Accent></SectionTitle>
-      {events.length > 1 && <nav aria-label="Выбор сбора" className="no-scrollbar -mx-5 mb-6 flex gap-2 overflow-x-auto px-5 py-1">{events.map((e) => <Link key={e.id} href={`/cabinet/leaderboard?event=${e.id}`} aria-current={e.id === event.id ? "page" : undefined} className="flex min-h-11 shrink-0 items-center border-2 border-line px-3.5 font-semibold aria-[current]:border-blue aria-[current]:bg-blue aria-[current]:text-white">{e.title}</Link>)}</nav>}
+      {events.length > 1 && <Strip as="nav" aria-label="Выбор сбора" className="mb-6">{events.map((e) => <Link key={e.id} href={`/cabinet/leaderboard?event=${e.id}`} aria-current={e.id === event.id ? "page" : undefined} className="flex min-h-11 shrink-0 items-center border-2 border-line px-3.5 font-semibold aria-[current]:border-blue aria-[current]:bg-blue aria-[current]:text-white">{e.title}</Link>)}</Strip>}
       <Leaderboard rows={rows} meId={actor.id} />
     </>
   );

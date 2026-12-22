@@ -12,7 +12,7 @@ import { Stat } from "@/components/ui/stat";
 import { getAthleteHeader, getBookings, getMetricSeries, getTechniques } from "@/lib/athletes/queries";
 import { canAccessAthlete, requirePage } from "@/lib/auth/guards";
 import { listNotes, manualAchievements, recentMetrics } from "@/lib/coach/service";
-import { formatDate, formatDateTime, formatNumber, fullName } from "@/lib/format";
+import { formatDate, formatDateTime, formatNumber, formatPhone, fullName } from "@/lib/format";
 import { METRICS } from "@/lib/judo/metrics";
 import { RANK_LABELS } from "@/lib/judo/ranks";
 
@@ -30,7 +30,7 @@ export default async function CoachAthletePage({ params }: { params: Promise<{ i
       <div>
         <h1 className="display text-5xl md:text-7xl">{fullName(me)}</h1>
         <p className="mt-2 text-muted">{[me.ageGroup, me.birthDate && formatDate(me.birthDate), me.club].filter(Boolean).join(", ")}</p>
-        {me.emergency && <p className="mt-1">Экстренно: {me.emergency.name}{me.emergency.phone && <>, <a href={`tel:${me.emergency.phone}`} className="font-semibold text-accent underline underline-offset-4">{me.emergency.phone}</a></>}</p>}
+        {me.emergency && <p className="mt-1">Экстренно: {me.emergency.name}{me.emergency.phone && <>, <a href={`tel:${me.emergency.phone}`} className="font-semibold text-accent underline underline-offset-4">{formatPhone(me.emergency.phone)}</a></>}</p>}
       </div>
       <dl className="grid grid-cols-2 gap-6 md:grid-cols-4"><Stat value={me.weightKg ? `${formatNumber(me.weightKg)} кг` : "–"} label="вес" /><Stat value={me.category ? `${me.category} кг` : "–"} label="категория" /><Stat value={RANK_LABELS[me.rank]} label="разряд" /><Stat value={me.level} label={`уровень, ${me.xp} XP`} /></dl>
       <section><SectionTitle number="01">Внести метрики</SectionTitle><MetricsForm athleteId={id} /></section>

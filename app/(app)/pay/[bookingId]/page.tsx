@@ -17,11 +17,11 @@ export default async function PayPage({ params }: { params: Promise<{ bookingId:
   if (!payment) notFound();
   const { booking: { event, athlete }, start } = payment;
   return (
-    <main id="main" className="shell max-w-xl py-10">
+    <div className="max-w-xl">
       <SectionTitle as="h1" lead={`${event.title}, ${formatDateRange(event.startDate, event.endDate)}`}>Оплата</SectionTitle>
       <dl className="mb-6 space-y-3"><div className="flex justify-between gap-4 border-t border-line pt-3"><dt className="text-muted">Участник</dt><dd className="font-semibold">{fullName(athlete)}</dd></div><div className="flex justify-between gap-4 border-t border-line pt-3"><dt className="text-muted">Взнос</dt><dd className="text-xl font-extrabold">{formatMoney(event.price)}</dd></div>{event.lodgingPrice !== null && <div className="flex justify-between gap-4 border-t border-line pt-3"><dt className="text-muted">Проживание, платится отелю</dt><dd className="font-semibold">{formatMoney(event.lodgingPrice)}</dd></div>}</dl>
       {start.kind === "redirect" ? <Button asChild size="full"><a href={start.url}>Перейти к оплате</a></Button> : <Notice tone="info" title="Оплата не в приложении">{start.message}</Notice>}
       <Button asChild variant="outline" size="full" className="mt-4"><Link href="/me">Вернуться в кабинет</Link></Button>
-    </main>
+    </div>
   );
 }

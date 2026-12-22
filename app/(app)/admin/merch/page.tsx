@@ -6,7 +6,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { Pagination } from "@/components/ui/pagination";
 import { Status } from "@/components/ui/status";
 import { requirePage } from "@/lib/auth/guards";
-import { formatDateTime, formatMoney, fullName } from "@/lib/format";
+import { formatDateTime, formatMoney, formatPhone, fullName } from "@/lib/format";
 import { adminProducts, listPreorders, MERCH_IMAGES, PREORDER_OPS, PREORDER_STATUS, preorderFilterSchema } from "@/lib/merch/service";
 import type { SearchParams } from "@/lib/paging";
 
@@ -23,7 +23,7 @@ export default async function AdminMerchPage({ searchParams }: { searchParams: S
         <SectionTitle as="h1">Предзаказы</SectionTitle>
         <ListTools action="/admin/merch" q={filter.q} placeholder="Фамилия или товар" selects={[{ name: "status", label: "Статус", value: filter.status, options: [{ value: "", label: "Все" }, ...Object.entries(PREORDER_STATUS).map(([value, s]) => ({ value, label: s.label }))] }]} />
         {items.length ? <BulkForm action="/admin/merch/confirm" ops={PREORDER_OPS}>{items.map((o) => (
-          <BulkRow key={o.id} id={o.id} name={`${o.variant.product.title}, ${fullName(o.user)}`}><div className="flex flex-wrap items-start justify-between gap-2"><div className="min-w-0"><p className="text-lg font-bold">{o.variant.product.title}, {o.variant.size}, {o.quantity} шт.</p><p className="break-words text-muted">{fullName(o.user)}, {o.user.phone ?? o.user.email}</p><p className="text-muted">{formatMoney(o.quantity * o.variant.product.price)}, {formatDateTime(o.createdAt)}</p></div><Status tone={PREORDER_STATUS[o.status].tone}>{PREORDER_STATUS[o.status].label}</Status></div></BulkRow>
+          <BulkRow key={o.id} id={o.id} name={`${o.variant.product.title}, ${fullName(o.user)}`}><div className="flex flex-col items-start gap-2 sm:flex-row sm:justify-between"><div className="min-w-0"><p className="text-lg font-bold">{o.variant.product.title}, {o.variant.size}, {o.quantity} шт.</p><p className="break-words text-muted">{fullName(o.user)}, {o.user.phone ? formatPhone(o.user.phone) : o.user.email}</p><p className="text-muted">{formatMoney(o.quantity * o.variant.product.price)}, {formatDateTime(o.createdAt)}</p></div><Status tone={PREORDER_STATUS[o.status].tone}>{PREORDER_STATUS[o.status].label}</Status></div></BulkRow>
         ))}</BulkForm> : <EmptyState title="Предзаказов нет" text="Они появятся, когда спортсмены выберут размер на витрине." />}
         <Pagination page={filter.page} pages={pages} base="/admin/merch" params={filter} />
       </section>

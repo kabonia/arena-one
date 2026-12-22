@@ -28,7 +28,7 @@ export default async function AdminEventsPage({ searchParams }: { searchParams: 
         <BulkForm action="/admin/events/confirm" ops={EVENT_OPS}>
           {items.map((e) => (
             <BulkRow key={e.id} id={e.id} name={e.title}>
-              <div className="flex flex-wrap items-start justify-between gap-2">
+              <div className="flex flex-col items-start gap-2 sm:flex-row sm:justify-between">
                 <div><Link href={`/admin/events/${e.id}`} className="inline-flex min-h-9 items-center text-lg font-bold hover:text-accent">{e.title}</Link>
                   <p className="text-muted">{e.city}, {formatDateRange(e.startDate, e.endDate)}</p><p className="text-muted">Занято {e._count.bookings} из {e.capacity}{e._count.applications > 0 && <>, <Link className="font-semibold text-accent underline-offset-4 hover:underline" href={`/admin/review?q=${encodeURIComponent(e.title)}`}>ждёт решения: {count(e._count.applications, ["заявка", "заявки", "заявок"])}</Link></>}</p></div>
                 {e.published ? <Status tone="ok">Опубликовано</Status> : <Status tone="info">Черновик</Status>}

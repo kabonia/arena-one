@@ -5,6 +5,7 @@ import { SectionTitle } from "@/components/brand/section-title";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Pagination } from "@/components/ui/pagination";
 import { Status } from "@/components/ui/status";
+import { Strip } from "@/components/ui/strip";
 import { listApplications, reviewFilterSchema } from "@/lib/applications/queries";
 import { APPLICATION_STATUS } from "@/lib/applications/schema";
 import { requirePage } from "@/lib/auth/guards";
@@ -21,7 +22,7 @@ export default async function ReviewPage({ searchParams }: { searchParams: Searc
   return (
     <>
       <SectionTitle as="h1">Заявки</SectionTitle>
-      <nav aria-label="Статус заявок" className="no-scrollbar -mx-5 mb-5 flex gap-2 overflow-x-auto px-5 py-1">{TABS.map(([tab, label]) => <Link key={tab} href={`/admin/review?tab=${tab}`} aria-current={filter.tab === tab ? "page" : undefined} className="flex min-h-11 shrink-0 items-center border-2 border-line px-3.5 font-semibold aria-[current]:border-blue aria-[current]:bg-blue aria-[current]:text-white">{label}{tab === "review" && waiting > 0 && ` (${waiting})`}</Link>)}</nav>
+      <Strip as="nav" aria-label="Статус заявок" className="mb-5">{TABS.map(([tab, label]) => <Link key={tab} href={`/admin/review?tab=${tab}`} aria-current={filter.tab === tab ? "page" : undefined} className="flex min-h-11 shrink-0 items-center border-2 border-line px-3.5 font-semibold aria-[current]:border-blue aria-[current]:bg-blue aria-[current]:text-white">{label}{tab === "review" && waiting > 0 && ` (${waiting})`}</Link>)}</Strip>
       <ListTools action="/admin/review" q={filter.q} placeholder="Фамилия или мероприятие" hidden={{ tab: filter.tab }} selects={[{ name: "sort", label: "Порядок", value: filter.sort, options: [{ value: "old", label: "Сначала старые" }, { value: "new", label: "Сначала новые" }] }]} />
       {items.length ? <ul className="border-b border-line">{items.map((a) => (
         <li key={a.id} className="relative border-t border-line py-4">

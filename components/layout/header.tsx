@@ -12,7 +12,7 @@ export function Header({ links, action, home = "/" }: { links: { href: string; l
         <nav aria-label="Основная навигация" className="hidden md:block">
           <ul className="flex items-center gap-1">
             {links.map((l) => (
-              <li key={l.href}><NavLink href={l.href} exact={l.exact} className="flex min-h-11 items-center border-b-2 border-transparent px-3 font-semibold text-muted hover:text-fg" activeClassName="border-blue text-fg">{l.label}</NavLink></li>
+              <li key={l.href}><NavLink href={l.href} exact={l.exact} className="flex min-h-11 items-center whitespace-nowrap border-b-2 border-transparent px-2 font-semibold text-muted hover:text-fg lg:px-3" activeClassName="border-blue text-fg">{l.label}</NavLink></li>
             ))}
           </ul>
         </nav>

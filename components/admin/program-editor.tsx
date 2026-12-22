@@ -5,6 +5,7 @@ import { deleteProgramAction, saveProgramAction } from "@/app/(app)/admin/action
 import { ActionButton } from "@/components/admin/action-button";
 import { ActionForm, FormInput, FormSelect, SubmitButton } from "@/components/forms/action-form";
 import { Button } from "@/components/ui/button";
+import { Strip } from "@/components/ui/strip";
 
 type Item = { id: string; dayNumber: number; timeStart: string; timeEnd: string; title: string; description: string | null; kind: string };
 type Props = { eventId: string; days: number; items: Item[]; kinds: { value: string; label: string }[] };
@@ -25,9 +26,9 @@ export function ProgramEditor({ eventId, days, items, kinds }: Props) {
   );
   return (
     <div>
-      <div role="group" aria-label="День" className="no-scrollbar -mx-5 mb-4 flex gap-2 overflow-x-auto px-5 py-1">
+      <Strip role="group" aria-label="День" className="mb-4">
         {Array.from({ length: days }, (_, i) => i + 1).map((d) => <button key={d} type="button" aria-pressed={d === day} onClick={() => { setDay(d); setEditing(null); }} className="min-h-11 shrink-0 border-2 border-line px-3.5 font-semibold aria-pressed:border-blue aria-pressed:bg-blue aria-pressed:text-white">День {d}</button>)}
-      </div>
+      </Strip>
       <ul className="mb-5">
         {items.filter((i) => i.dayNumber === day).map((i) => (
           <li key={i.id} className="border-t border-line py-3">

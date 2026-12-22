@@ -14,7 +14,7 @@ import { activeCoaches } from "@/lib/admin/events";
 import { getUser, ROLE_LABELS, USER_STATUS } from "@/lib/admin/users";
 import { getLoadout } from "@/lib/athletes/queries";
 import { requirePage } from "@/lib/auth/guards";
-import { formatDate, fullName } from "@/lib/format";
+import { formatDate, formatPhone, fullName } from "@/lib/format";
 import { RANK_LABELS } from "@/lib/judo/ranks";
 
 export const metadata: Metadata = { title: "Человек" };
@@ -26,7 +26,7 @@ export default async function UserPage({ params }: { params: Promise<{ id: strin
   if (!user) notFound();
   const [history, coaches, loadout] = await Promise.all([auditFor("User", id), activeCoaches(), user.athleteProfile ? getLoadout(id) : null]);
   const p = user.athleteProfile;
-  const facts: [string, string | null | undefined][] = [["Email", user.email], ["Телефон", user.phone], ["Город", user.city], ["Дата рождения", user.birthDate && formatDate(user.birthDate)], ["Разряд", p && RANK_LABELS[p.rank]], ["Уровень", p && String(p.level)], ["Экстренный контакт", p && [p.emergencyContactName, p.emergencyContactPhone].filter(Boolean).join(", ")], ["Согласие", p?.parentConsentAt && `${p.parentConsentName ?? ""}, ${formatDate(p.parentConsentAt)}`], ["Дисциплины", user.coachProfile?.disciplines.join(", ")], ["О себе", user.coachProfile?.bio], ["Родители", user.childLinks.map((l) => fullName(l.parent)).join(", ")]];
+  const facts: [string, string | null | undefined][] = [["Email", user.email], ["Телефон", user.phone && formatPhone(user.phone)], ["Город", user.city], ["Дата рождения", user.birthDate && formatDate(user.birthDate)], ["Разряд", p && RANK_LABELS[p.rank]], ["Уровень", p && String(p.level)], ["Экстренный контакт", p && [p.emergencyContactName, p.emergencyContactPhone && formatPhone(p.emergencyContactPhone)].filter(Boolean).join(", ")], ["Согласие", p?.parentConsentAt && `${p.parentConsentName ?? ""}, ${formatDate(p.parentConsentAt)}`], ["Дисциплины", user.coachProfile?.disciplines.join(", ")], ["О себе", user.coachProfile?.bio], ["Родители", user.childLinks.map((l) => fullName(l.parent)).join(", ")]];
   return (
     <div className="max-w-3xl space-y-12">
       <div><SectionTitle as="h1" lead={ROLE_LABELS[user.role]}>{fullName(user)}</SectionTitle><Status tone={USER_STATUS[user.status].tone}>{USER_STATUS[user.status].label}</Status></div>

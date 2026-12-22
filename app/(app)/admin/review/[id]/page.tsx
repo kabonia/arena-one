@@ -9,7 +9,7 @@ import { getAgentSettings } from "@/lib/agent/settings";
 import { getReview } from "@/lib/applications/queries";
 import { APPLICATION_STATUS } from "@/lib/applications/schema";
 import { requirePage } from "@/lib/auth/guards";
-import { formatDateRange, formatDateTime } from "@/lib/format";
+import { formatDateRange, formatDateTime, formatPhone } from "@/lib/format";
 import { categoriesFor } from "@/lib/judo/weight";
 
 export const metadata: Metadata = { title: "Заявка" };
@@ -32,7 +32,7 @@ export default async function ReviewItemPage({ params }: { params: Promise<{ id:
       <dl className="grid gap-x-8 gap-y-3 sm:grid-cols-2">
         <div><dt className="text-muted">Мероприятие</dt><dd className="font-semibold"><Link href={`/admin/events/${app.eventId}`} className="hover:text-accent">{app.event.title}</Link>, {formatDateRange(app.event.startDate, app.event.endDate)}</dd></div>
         <div><dt className="text-muted">Свободно мест</dt><dd className="font-semibold">{Math.max(0, free)} из {app.event.capacity}</dd></div>
-        <div><dt className="text-muted">Подал</dt><dd className="break-words font-semibold">{n.submitter.lastName} {n.submitter.firstName}, {ROLE[n.submitterRole]}<br />{n.submitter.phone}<br />{n.submitter.email}</dd></div>
+        <div><dt className="text-muted">Подал</dt><dd className="break-words font-semibold">{n.submitter.lastName} {n.submitter.firstName}, {ROLE[n.submitterRole]}<br />{n.submitter.phone && formatPhone(n.submitter.phone)}<br />{n.submitter.email}</dd></div>
         <div><dt className="text-muted">Комментарий</dt><dd className="whitespace-pre-line break-words font-semibold">{n.comment || "Нет"}</dd></div>
       </dl>
       <section><SectionTitle number="01" lead="Поправьте данные, если нужно. Исправления попадут в кабинет спортсмена и в журнал.">Проверка</SectionTitle><ReviewForm id={id} fields={fields} free={free} categories={n.ageGroup && n.gender ? categoriesFor(n.ageGroup, n.gender).map((c) => c.label) : []} /></section>

@@ -16,6 +16,7 @@ import { ATHLETES, COACHES, DEMO_PASSWORD, EVENTS, includedFor, MERCH, PAGES } f
 
 const T = today();
 const json = (v: unknown) => v as Prisma.InputJsonValue;
+const PARENT_NAMES = { MALE: "Сергей", FEMALE: "Анна" } as const;
 const pad = (n: number) => String(n).padStart(2, "0");
 /** Детерминированный генератор: повторный запуск даёт те же числа. */
 function rng(seed: number) {
@@ -64,7 +65,7 @@ async function seedPeople(passwordHash: string) {
       where: { userId: id },
       create: {
         userId: id, gender: a.gender, ageGroup: a.group, weightKg: a.weight, weightCategoryId: suggestCategory(a.weight, cats)!.id, rank: a.rank, experienceYears: a.years, club: "Arena One",
-        emergencyContactName: `${a.last} (родитель)`, emergencyContactPhone: `+790000003${pad(i)}`, parentConsentAt: addDays(T, -60), parentConsentName: `${a.last} (родитель)`, coachId: `seed-coach-${a.coach + 1}`, onboardedAt: addDays(T, -60),
+        emergencyContactName: `${a.last} ${PARENT_NAMES[a.gender]}`, emergencyContactPhone: `+790000003${pad(i)}`, parentConsentAt: addDays(T, -60), parentConsentName: `${a.last} ${PARENT_NAMES[a.gender]}`, coachId: `seed-coach-${a.coach + 1}`, onboardedAt: addDays(T, -60),
       },
       update: {},
     });
@@ -90,38 +91,48 @@ async function seedEvents() {
   await db.announcement.upsert({ where: { id: "seed-ann-1" }, create: { id: "seed-ann-1", eventId: "seed-event-2", authorId: "seed-coach-1", body: "Завтра работаем нэ-ваза. Возьми второе дзюдоги и воду." }, update: {} });
 }
 
+type Camp = { id: string; offset: number; days: number; done: boolean };
+/** Прошедшие дни двух сборов: осенний закончен, зимний идёт. */
+const CAMPS: Camp[] = [{ id: "seed-event-1", offset: EVENTS[0]!.offset, days: 10, done: true }, { id: "seed-event-2", offset: EVENTS[1]!.offset, days: 4, done: false }];
+const attends = (index: number, camp: Camp) => camp.done || index % 6 !== 5;
+/** Как в lib/coach/service.ts: XP за метрики, внесённые на сборе, идёт в его зачёт. */
+const campOn = (index: number, at: Date) =>
+  CAMPS.find((c) => attends(index, c) && at >= addDays(T, c.offset) && at < addDays(T, c.offset + c.days))?.id;
+
 type MetricRow = Prisma.MetricCreateManyInput & { id: string; recordedAt: Date; type: MetricType; value: number };
 type XpRow = Prisma.XpTransactionCreateManyInput;
 
-/** 8 недель: три тренировочных дня в неделю, взвешивание раз в неделю. */
+/** 8 недель: три тренировочных дня в неделю, взвешивание раз в неделю. На текущем сборе тренер вносит метрики чаще. */
 function history(index: number, athleteId: string, coachId: string, weight: number) {
   const rand = rng(index + 11);
   const metrics: MetricRow[] = [];
   const xp: XpRow[] = [];
   const best = new Map<MetricType, number>();
   const form = 0.75 + rand() * 0.4;
-  for (let week = 0; week < 8; week++) {
-    for (const [d, dow] of [0, 2, 4].entries()) {
-      const at = new Date(addDays(T, -56 + week * 7 + dow).getTime() + 8 * 3_600_000);
-      const day = isoDay(at);
-      const growth = 1 + week * 0.035 + (rand() - 0.5) * 0.08;
-      const values: [MetricType, number][] = [
-        ["RESTING_PULSE", Math.round(74 - week * 0.9 + (rand() - 0.5) * 6)], ["UCHIKOMI", Math.round((180 * form * growth) / 10) * 10], ["RANDORI_ROUNDS", 2 + Math.round(rand() * 3 * form)],
-        ["GRIP", Math.round(weight * 0.52 * form * growth * 2) / 2], ["READINESS", 6 + Math.round(rand() * 3)],
-      ];
-      if (d === 0) values.push(["WEIGHT", week === 7 ? weight : Math.round((weight - 1.2 + week * 0.15 + (rand() - 0.5) * 0.4) * 10) / 10]);
-      if (d === 1) values.push(["NEWAZA_HOLD", Math.min(60, Math.round(16 * form * growth + rand() * 3))]);
-      if (d === 2 && week % 2) values.push(["IPPON", rand() > 0.55 ? 1 : 0], ["WAZAARI", Math.round(rand() * 2)], ["SHIDO", Math.round(rand())]);
-      for (const [type, value] of values) {
-        const id = `seed-m-${athleteId}-${week}-${d}-${type}`;
-        metrics.push({ id, athleteId, authorId: coachId, type, value, unit: METRICS[type].unit, recordedAt: at });
-        const prev = best.get(type);
-        if (prev !== undefined && isBetter(type, value, prev) && d === 0 && week % 3 === 2) xp.push({ userId: athleteId, amount: XP.PERSONAL_RECORD, reason: "PERSONAL_RECORD", refType: "Metric", refId: id, createdAt: at });
-        if (prev === undefined || isBetter(type, value, prev)) best.set(type, value);
-      }
-      xp.push({ userId: athleteId, amount: XP.METRICS_FILLED, reason: "METRICS_FILLED", refType: "Metric", refId: day, createdAt: at });
-      if (d === 0) xp.push({ userId: athleteId, amount: XP.WEIGH_IN, reason: "WEIGH_IN", refType: "Metric", refId: day, createdAt: at });
+  const regular = Array.from({ length: 8 }, (_, week) => [0, 2, 4].map((dow, d) => ({ week, d, date: addDays(T, -56 + week * 7 + dow) }))).flat();
+  const live = CAMPS.find((c) => !c.done && attends(index, c));
+  const extra = live ? [0, 2, 3].filter((d) => (index * 5 + d) % 4 > 0).map((n) => ({ week: 8, d: 3 + n, date: addDays(T, live.offset + n) })) : [];
+  for (const { week, d, date } of [...regular, ...extra].sort((a, b) => a.date.getTime() - b.date.getTime())) {
+    const at = new Date(date.getTime() + 8 * 3_600_000);
+    const day = isoDay(at);
+    const eventId = campOn(index, date);
+    const growth = 1 + week * 0.035 + (rand() - 0.5) * 0.08;
+    const values: [MetricType, number][] = [
+      ["RESTING_PULSE", Math.round(74 - week * 0.9 + (rand() - 0.5) * 6)], ["UCHIKOMI", Math.round((180 * form * growth) / 10) * 10], ["RANDORI_ROUNDS", 2 + Math.round(rand() * 3 * form)],
+      ["GRIP", Math.round(weight * 0.52 * form * growth * 2) / 2], ["READINESS", 6 + Math.round(rand() * 3)],
+    ];
+    if (d === 0) values.push(["WEIGHT", week === 7 ? weight : Math.round((weight - 1.2 + week * 0.15 + (rand() - 0.5) * 0.4) * 10) / 10]);
+    if (d === 1) values.push(["NEWAZA_HOLD", Math.min(60, Math.round(16 * form * growth + rand() * 3))]);
+    if (d === 2 && week % 2) values.push(["IPPON", rand() > 0.55 ? 1 : 0], ["WAZAARI", Math.round(rand() * 2)], ["SHIDO", Math.round(rand())]);
+    for (const [type, value] of values) {
+      const id = `seed-m-${athleteId}-${week}-${d}-${type}`;
+      metrics.push({ id, athleteId, authorId: coachId, type, value, unit: METRICS[type].unit, recordedAt: at });
+      const prev = best.get(type);
+      if (prev !== undefined && isBetter(type, value, prev) && ((d === 0 && week % 3 === 2) || (week === 8 && type === "UCHIKOMI"))) xp.push({ userId: athleteId, amount: XP.PERSONAL_RECORD, reason: "PERSONAL_RECORD", refType: "Metric", refId: id, eventId, createdAt: at });
+      if (prev === undefined || isBetter(type, value, prev)) best.set(type, value);
     }
+    xp.push({ userId: athleteId, amount: XP.METRICS_FILLED, reason: "METRICS_FILLED", refType: "Metric", refId: day, eventId, createdAt: at });
+    if (d === 0) xp.push({ userId: athleteId, amount: XP.WEIGH_IN, reason: "WEIGH_IN", refType: "Metric", refId: day, eventId, createdAt: at });
   }
   return { metrics, xp };
 }
@@ -129,13 +140,12 @@ function history(index: number, athleteId: string, coachId: string, weight: numb
 async function seedProgress() {
   // Даты считаются от дня запуска, поэтому историю пишем только один раз
   if (await db.metric.findFirst({ where: { id: { startsWith: "seed-m-" } } })) return;
-  const camps = [{ id: "seed-event-1", offset: EVENTS[0]!.offset, days: 10, done: true }, { id: "seed-event-2", offset: EVENTS[1]!.offset, days: 4, done: false }];
   for (const [i, a] of ATHLETES.entries()) {
     const athleteId = `seed-athlete-${pad(i + 1)}`;
     const coachId = `seed-coach-${a.coach + 1}`;
     const { metrics, xp } = history(i, athleteId, coachId, a.weight);
-    for (const camp of camps) {
-      if (!camp.done && i % 6 === 5) continue;
+    for (const camp of CAMPS) {
+      if (!attends(i, camp)) continue;
       const bookingId = `seed-booking-${camp.id}-${pad(i + 1)}`;
       await db.booking.create({ data: { id: bookingId, eventId: camp.id, athleteId, status: camp.done ? "COMPLETED" : "CONFIRMED" } });
       for (let d = 0; d < camp.days; d++) {

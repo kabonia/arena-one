@@ -19,9 +19,13 @@ export default async function HomePage() {
   return (
     <>
       <section className="on-dark diagonal bg-navy">
-        <Image src="/covers/tatami.webp" alt="" fill priority sizes="100vw" className="object-cover object-[60%_70%] opacity-55 md:opacity-80" />
+        {/* На широком экране фигуры стоят справа от текста, а не под ним */}
+        <div className="absolute inset-y-0 right-0 w-full md:w-[66%]">
+          <Image src="/covers/tatami.webp" alt="" fill priority sizes="(min-width: 768px) 66vw, 100vw" className="object-cover object-[60%_70%] opacity-55 lg:opacity-85" />
+          <div className="absolute inset-0 hidden bg-linear-to-r from-navy to-transparent to-60% md:block lg:to-35%" />
+        </div>
         <div className="shell over-diagonal flex min-h-[min(38rem,calc(100svh-8rem))] flex-col justify-end gap-6 pb-10 pt-16 md:min-h-[36rem] md:justify-center">
-          <h1 className="display max-w-[11ch] text-[4.25rem] md:text-9xl">Готовься сегодня. Побеждай <Accent>завтра</Accent></h1>
+          <h1 className="display max-w-[11ch] text-[4.25rem] md:text-8xl lg:text-9xl">Готовься сегодня. Побеждай <Accent>завтра</Accent></h1>
           <p className="max-w-[40ch] text-lg">Сборы, турниры и семинары по дзюдо в Сочи. От дзюдоистов для дзюдоистов.</p>
           <div className="flex flex-col gap-3 sm:flex-row">
             {camp && <Button asChild><Link href={`/apply/${camp.id}`}>Записаться на сбор</Link></Button>}
@@ -33,7 +37,7 @@ export default async function HomePage() {
 
       <section className="shell py-14" aria-label="Arena One в цифрах">
         <dl className="grid grid-cols-2 gap-6 md:grid-cols-4">
-          <Stat value={stats.camps} label={`${plural(stats.camps, ["сбор", "сбора", "сборов"])} в календаре`} /><Stat value={stats.athletes} label={`${plural(stats.athletes, ["спортсмен", "спортсмена", "спортсменов"])} на сборах`} /><Stat value={stats.cities} label={plural(stats.cities, ["город", "города", "городов"])} />
+          <Stat value={stats.camps} label={`${plural(stats.camps, ["сбор", "сбора", "сборов"])} в календаре`} /><Stat value={stats.athletes} label={`${plural(stats.athletes, ["спортсмен", "спортсмена", "спортсменов"])} на сборах`} /><Stat value={stats.cities} label={`${plural(stats.cities, ["город", "города", "городов"])}, откуда приезжают`} />
           {medals?.type === "figures" && medals.items[0] && <Stat value={medals.items[0].value} label={medals.sample ? "медалей (пример)" : medals.items[0].label} />}
         </dl>
       </section>

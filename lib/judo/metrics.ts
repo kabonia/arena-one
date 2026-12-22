@@ -7,7 +7,7 @@ export const METRICS: Record<MetricType, Spec> = {
   RESTING_PULSE: { label: "Пульс покоя", unit: "уд/мин", min: 30, max: 140, step: 1, better: "down", hint: "Утром, до зарядки" },
   UCHIKOMI: { label: "Учи-коми", unit: "повт.", min: 0, max: 2000, step: 10, better: "up", hint: "Объём за тренировку" },
   RANDORI_ROUNDS: { label: "Рандори", unit: "раунд.", min: 0, max: 30, step: 1, better: "none", hint: "Раунды за день" },
-  NEWAZA_HOLD: { label: "Удержание в нэ-ваза", unit: "с", min: 0, max: 60, step: 1, better: "up", hint: "Лучшее удержание" },
+  NEWAZA_HOLD: { label: "Удержание", unit: "с", min: 0, max: 60, step: 1, better: "up", hint: "Лучшее в нэ-ваза" },
   GRIP: { label: "Тест на хват", unit: "кг", min: 5, max: 100, step: 0.5, better: "up", hint: "Динамометр, лучшая рука" },
   READINESS: { label: "Готовность", unit: "из 10", min: 1, max: 10, step: 1, better: "none", hint: "Самооценка перед тренировкой" },
   IPPON: { label: "Иппон", unit: "шт.", min: 0, max: 20, step: 1, better: "none", hint: "Чистые победы за день" },

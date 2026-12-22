@@ -1,4 +1,5 @@
-import type { Rarity } from "@prisma/client";
+import type { Rarity, XpReason } from "@prisma/client";
+import { XP_LABELS } from "@/lib/gamification/config";
 import type { RuleType, UnlockRule } from "@/lib/gamification/rules";
 
 export type AchievementSeed = { code: string; title: string; description: string; icon: string; rarity: Rarity; xpReward: number; unlockRule: UnlockRule };
@@ -42,3 +43,10 @@ export const ACHIEVEMENTS: AchievementSeed[] = [
   manual("comeback", "Возвращение", "Не сдался и вытащил схватку", "refresh", "EPIC"),
   manual("mentor", "Наставник", "Научил приёму младшего", "users", "RARE"),
 ];
+
+const TITLES = new Map(ACHIEVEMENTS.map((a) => [a.code, a.title]));
+/** Подпись начисления: у ачивки видно, за какую именно. */
+export function xpLabel({ reason, refId }: { reason: XpReason; refId: string }): string {
+  const title = reason === "ACHIEVEMENT" && TITLES.get(refId);
+  return title ? `Ачивка «${title}»` : XP_LABELS[reason];
+}

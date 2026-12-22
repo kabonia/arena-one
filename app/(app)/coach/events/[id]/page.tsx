@@ -7,6 +7,7 @@ import { Announcements } from "@/components/cabinet/announcements";
 import { Leaderboard } from "@/components/cabinet/leaderboard";
 import { AttendanceList } from "@/components/coach/attendance-list";
 import { ActionForm, FormTextarea, SubmitButton } from "@/components/forms/action-form";
+import { Strip } from "@/components/ui/strip";
 import { getLeaderboard } from "@/lib/athletes/queries";
 import { requirePage } from "@/lib/auth/guards";
 import { eventRoster, ownsEvent } from "@/lib/coach/service";
@@ -33,7 +34,7 @@ export default async function CoachEventPage({ params, searchParams }: Props) {
       <section>
         <SectionTitle number="01">Посещаемость</SectionTitle>
         {day ? <>
-          <nav aria-label="День сбора" className="no-scrollbar -mx-5 mb-5 flex gap-2 overflow-x-auto px-5 py-1">{days.map((d, i) => <Link key={i} href={`?day=${isoDay(d)}`} scroll={false} aria-current={d === day ? "page" : undefined} className="flex min-h-12 shrink-0 flex-col items-center justify-center border-2 border-line px-3 leading-tight aria-[current]:border-blue aria-[current]:bg-blue aria-[current]:text-white"><span className="font-bold">День {i + 1}</span><span className="text-[0.8125rem]">{formatDayMonth(d)}</span></Link>)}</nav>
+          <Strip as="nav" aria-label="День сбора" className="mb-5">{days.map((d, i) => <Link key={i} href={`?day=${isoDay(d)}`} scroll={false} aria-current={d === day ? "page" : undefined} className="flex min-h-12 shrink-0 flex-col items-center justify-center border-2 border-line px-3 leading-tight aria-[current]:border-blue aria-[current]:bg-blue aria-[current]:text-white"><span className="font-bold">День {i + 1}</span><span className="text-[0.8125rem]">{formatDayMonth(d)}</span></Link>)}</Strip>
           <AttendanceList key={isoDay(day)} date={isoDay(day)} rows={event.bookings.map((b) => ({ bookingId: b.id, athleteId: b.athlete.id, name: fullName(b.athlete), note: [b.athlete.athleteProfile?.ageGroup, b.athlete.athleteProfile?.weightCategory && `${b.athlete.athleteProfile.weightCategory.label} кг`].filter(Boolean).join(", "), present: b.attendance.find((a) => a.date.getTime() === day.getTime())?.present ?? null }))} />
         </> : <><p className="mb-4 text-muted">Отметки откроются в день старта. Уже записаны:</p><ul>{event.bookings.map((b) => <li key={b.id} className="border-t border-line"><Link href={`/coach/athlete/${b.athlete.id}`} className="flex min-h-12 items-center font-semibold hover:text-accent">{fullName(b.athlete)}</Link></li>)}</ul></>}
       </section>
