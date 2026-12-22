@@ -6,6 +6,7 @@ import { getProvider } from "@/lib/agent/provider/select";
 import { runStep } from "@/lib/agent/step";
 import { addDays } from "@/lib/dates";
 import { db } from "@/lib/db";
+import { getEnv } from "@/lib/env";
 import { EVENT_TYPE_LABELS } from "@/lib/events/schema";
 import { count, formatDate, formatMoney, formatNumber } from "@/lib/format";
 import { log } from "@/lib/log";
@@ -17,7 +18,7 @@ const numbers = (s: string) => new Set((s.replace(/(\d)[\s\u00A0](?=\d{3}\b)/g, 
 export const inventsNumbers = (text: string, facts: string[]) => { const known = numbers(facts.join(" ")); return [...numbers(text)].some((n) => !known.has(n)); };
 
 async function write(kind: SummaryKind, facts: string[]): Promise<{ text: string; model: string }> {
-  const run = await db.agentRun.create({ data: { purpose: kind, state: "RUNNING", model: process.env.AI_MODEL || "local-rules" } });
+  const run = await db.agentRun.create({ data: { purpose: kind, state: "RUNNING", model: getEnv().AI_MODEL } });
   const record = async (e: { step: string; payload?: unknown; error?: string; durationMs: number }) => { await db.agentEvent.create({ data: { runId: run.id, step: e.step, error: e.error, durationMs: e.durationMs } }); };
   try {
     const { text, usage } = await runStep("summarize", (signal) => getProvider().summarize({ kind, facts }, signal), record, () => ({}), { retries: 1 });
@@ -51,7 +52,7 @@ export async function athleteSummary(athleteId: string, days: number) {
   return facts.length === 1 ? { text: "За этот период записей нет.", model: "" } : write("ATHLETE_SUMMARY", facts);
 }
 
-export const briefSchema = z.object({ type: z.enum(["CAMP", "TOURNAMENT", "SEMINAR", "CERTIFICATION"]), city: z.string().trim().min(1, "Сначала укажите город").max(60), startDate: z.iso.date("Сначала укажите дату старта"), endDate: z.iso.date("Сначала укажите дату окончания"), price: z.coerce.number().int().min(0), level: z.string().trim().max(60).optional(), brief: z.string().trim().max(500).optional() });
+export const briefSchema = z.object({ type: z.enum(["CAMP", "TOURNAMENT", "SEMINAR", "CERTIFICATION"]), city: z.string({ error: "Сначала укажите город" }).trim().min(1, "Сначала укажите город").max(60), startDate: z.iso.date("Сначала укажите дату старта"), endDate: z.iso.date("Сначала укажите дату окончания"), price: z.coerce.number().int().min(0), level: z.string().trim().max(60).optional(), brief: z.string().trim().max(500).optional() });
 /** Черновик описания. Публикует всегда человек: функция ничего не сохраняет. */
 export async function eventDraft(b: z.output<typeof briefSchema>) {
   const facts = [`${EVENT_TYPE_LABELS[b.type]} по дзюдо, ${b.city}.`, `Даты: ${formatDate(new Date(b.startDate))} – ${formatDate(new Date(b.endDate))}.`, `Стоимость: ${formatMoney(b.price)}.`, ...(b.level ? [`Уровень: ${b.level}.`] : []), ...(b.brief ? [b.brief.replace(/\.?$/, ".")] : [])];

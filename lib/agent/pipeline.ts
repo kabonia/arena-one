@@ -6,12 +6,14 @@ import { decide } from "@/lib/agent/decide";
 import { normalize } from "@/lib/agent/normalize";
 import type { AiProvider } from "@/lib/agent/provider/provider";
 import { getProvider } from "@/lib/agent/provider/select";
+import { redactNames } from "@/lib/agent/redact";
 import { getAgentSettings } from "@/lib/agent/settings";
 import { runStep, type StepEvent, type StepOptions } from "@/lib/agent/step";
 import { NO_USAGE, type Decision, type Extraction, type Normalized } from "@/lib/agent/types";
 import { validate } from "@/lib/agent/validate";
 import { audit } from "@/lib/audit";
 import { db } from "@/lib/db";
+import { getEnv } from "@/lib/env";
 import { formatDateRange } from "@/lib/format";
 import { log } from "@/lib/log";
 import { decisionMail } from "@/lib/mail/templates";
@@ -23,10 +25,15 @@ export const STALE_MS = 10 * 60_000;
 type Options = { provider?: AiProvider; dryRun?: boolean; step?: StepOptions };
 export type PipelineResult = { state: "done" | "skipped" | "dry-run"; status: ApplicationStatus; decision?: Decision };
 
-/** Заявку берёт ровно один обработчик. Зависшую в PROCESSING можно подобрать снова. */
-const claim = (id: string) =>
-  db.$executeRaw`UPDATE "Application" SET status = 'PROCESSING' WHERE id = ${id} AND (status = 'NEW' OR (status = 'PROCESSING' AND NOT EXISTS (
-    SELECT 1 FROM "AgentRun" r WHERE r."applicationId" = ${id} AND r."startedAt" > ${new Date(Date.now() - STALE_MS)})))`;
+/** Заявку берёт ровно один обработчик: статус и прогон появляются вместе, под блокировкой строки. Зависшую в PROCESSING можно подобрать снова. */
+const claim = (applicationId: string, model: string) =>
+  db.$transaction(async (tx) => {
+    const [app] = await tx.$queryRaw<{ status: ApplicationStatus }[]>`SELECT status FROM "Application" WHERE id = ${applicationId} FOR UPDATE`;
+    const busy = app?.status === "PROCESSING" && !!(await tx.agentRun.findFirst({ where: { applicationId, startedAt: { gt: new Date(Date.now() - STALE_MS) } } }));
+    if (busy || !app || !["NEW", "PROCESSING"].includes(app.status)) return null;
+    await tx.application.update({ where: { id: applicationId }, data: { status: "PROCESSING" } });
+    return tx.agentRun.create({ data: { applicationId, state: "RUNNING", model } });
+  });
 
 async function toReview(applicationId: string, reasons: string[], n: Normalized | null, event: { title: string; startDate: Date; endDate: Date }) {
   const { count } = await db.application.updateMany({ where: { id: applicationId, status: "PROCESSING" }, data: { status: "NEEDS_REVIEW", statusReasons: reasons } });
@@ -38,16 +45,16 @@ async function toReview(applicationId: string, reasons: string[], n: Normalized 
 export async function processApplication(applicationId: string, options: Options = {}): Promise<PipelineResult> {
   const settings = await getAgentSettings();
   const dryRun = options.dryRun ?? settings.dryRun;
-  if (!dryRun && !(await claim(applicationId))) {
+  // Ключа или адреса нет: это сбой шага extract, а не потеря заявки
+  let provider: AiProvider | null = options.provider ?? null;
+  const run = dryRun ? null : await claim(applicationId, provider?.model ?? getEnv().AI_MODEL);
+  if (!dryRun && !run) {
     const { status } = await db.application.findUniqueOrThrow({ where: { id: applicationId }, select: { status: true } });
     log.info("agent.skipped", { applicationId, status });
     return { state: "skipped", status };
   }
   const app = await db.application.findUniqueOrThrow({ where: { id: applicationId }, include: { event: true } });
   const startedAt = Date.now();
-  // Ключа или адреса нет: это сбой шага extract, а не потеря заявки
-  let provider: AiProvider | null = options.provider ?? null;
-  const run = dryRun ? null : await db.agentRun.create({ data: { applicationId, state: "RUNNING", model: provider?.model ?? process.env.AI_MODEL ?? "local-rules" } });
   const record = async (e: StepEvent) => {
     log.info("agent.step", { applicationId, step: e.step, durationMs: e.durationMs, error: e.error, dryRun });
     if (run) await db.agentEvent.create({ data: { runId: run.id, step: e.step, durationMs: e.durationMs, error: e.error, payload: e.payload === undefined ? undefined : json(e.payload) } });
@@ -66,9 +73,11 @@ export async function processApplication(applicationId: string, options: Options
     const rejected = rules.issues.some((i) => i.level === "reject");
     // Отказ по правилу модель не меняет, поэтому и не зовём её
     if (!rejected) {
+      const { submitter, lastName, firstName, middleName, emergencyContactName, rankUnsure, weightKg, experienceYears, club, city } = normalized;
+      const comment = normalized.comment && redactNames(normalized.comment, [lastName, firstName, middleName, submitter.firstName, submitter.lastName, emergencyContactName]);
       const extracted = await step("extract", (signal) => {
         provider ??= getProvider();
-        return provider.extract({ rank: String(raw.rank ?? ""), rankUnsure: normalized.rankUnsure, weightKg: normalized.weightKg, experienceYears: normalized.experienceYears, club: normalized.club, city: normalized.city, comment: normalized.comment }, signal);
+        return provider.extract({ rank: String(raw.rank ?? ""), rankUnsure, weightKg, experienceYears, club, city, comment }, signal);
       }, (r) => ({ fields: Object.fromEntries(Object.entries(r.data).map(([k, f]) => [k, { confidence: f.confidence, missing: f.missing }])) }));
       extraction = extracted.data;
       usage = extracted.usage;
