@@ -16,7 +16,7 @@ const csp = [
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   serverExternalPackages: ["@node-rs/argon2", "bullmq", "ioredis", "sharp", "nodemailer"],
-  outputFileTracingIncludes: { "/api/avatar/[userId]": ["./public/av/**/*", "./app/globals.css"] },
+  outputFileTracingIncludes: { "/**/*": ["./public/av/**/*", "./app/globals.css"] },
   images: { formats: ["image/avif", "image/webp"], deviceSizes: [390, 640, 768, 1080, 1280], imageSizes: [96, 160, 256] },
   async headers() {
     return [

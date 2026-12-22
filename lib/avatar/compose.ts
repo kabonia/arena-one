@@ -5,7 +5,7 @@ export const DIMMED_GLOW = 0.4;
 export const MAX_LEGENDARY = 2;
 /** При равной яркости побеждает тот, кто раньше в списке. */
 const GLOW_PRIORITY: Slot[] = ["aura", "ocular", "belt"];
-const BODY: Slot[] = ["chassis", "tissue", "gi", "exo", "belt", "ocular"];
+const BODY: Slot[] = ["aura", "chassis", "tissue", "gi", "exo", "belt", "ocular"];
 
 export type Layer = { slot: Slot; item: CatalogItem; glowLevel: number; transform?: string };
 
