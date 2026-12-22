@@ -25,11 +25,16 @@ const base = (fill = "navy") => rect(0, 0, 512, 640, { fill });
 const mat = (y: number, fill: string, edge: string) => poly([[256 - 60, y], [256 + 60, y], [560, 640], [-48, 640]], { fill, stroke: edge, "stroke-width": 3 });
 const floor = () => poly([[0, 470], [512, 470], [512, 640], [0, 640]], { fill: "navy-2" }) + [-420, -250, -110, 0, 110, 250, 420].map((d) => line([[256 + d * 0.42, 470], [256 + d * 1.5, 640]], "navy-3", 3)).join("") + [494, 526, 572].map((y) => line([[0, y], [512, y]], "navy-3", 3)).join("");
 const stands = (rows: number, top: number) => Array.from({ length: rows }, (_, i) => both(poly([[0, top + i * 34], [150 - i * 6, top + 40 + i * 24], [150 - i * 6, top + 52 + i * 24], [0, top + 18 + i * 34]], { fill: i % 2 ? "navy-3" : "navy-2" }))).join("");
+/** Клетка 41 px. Каждая третья линия толще: иначе в 24 px сетка пропадает. */
+const mesh = (every: number, width: number) => {
+  const at = (n: number) => Array.from({ length: n }, (_, i) => i).filter((i) => every === 1 || i % every === 1).map((i) => 32 + i * 41);
+  return tag("path", { d: at(12).map((x) => `M${x} 0V640`).join("") + at(15).map((y) => `M0 ${y}H512`).join(""), stroke: "navy-3", "stroke-width": width, fill: "none" });
+};
 const ticks = () => Array.from({ length: 15 }, (_, i) => line([[0, 32 + i * 41], [i % 5 ? 10 : 22, 32 + i * 41]], "ash-3", 2) + line([[512, 32 + i * 41], [i % 5 ? 502 : 490, 32 + i * 41]], "ash-3", 2)).join("");
 export const BACKDROP: Record<string, () => string> = {
   "backdrop-flat": () => base(),
   "backdrop-tatami": () => base() + floor() + poly([[120, 500], [392, 500], [470, 620], [42, 620]], { fill: "none", stroke: "ash-3", "stroke-width": 6 }) + line([[232, 560], [280, 560]], "ash-2", 5),
-  "backdrop-grid": () => base() + tag("path", { d: Array.from({ length: 12 }, (_, i) => `M${32 + i * 41} 0V640`).join("") + Array.from({ length: 15 }, (_, i) => `M0 ${32 + i * 41}H512`).join(""), stroke: "navy-3", "stroke-width": 1.5, fill: "none" }) + ticks() + both(line([[60, 73], [86, 73]], "steel", 2) + line([[73, 60], [73, 86]], "steel", 2)),
+  "backdrop-grid": () => base() + mesh(1, 1.5) + mesh(3, 7) + ticks() + both(line([[60, 73], [86, 73]], "steel", 2) + line([[73, 60], [73, 86]], "steel", 2)),
   "backdrop-frame": () => base() + poly([[20, 20], [440, 20], [492, 72], [492, 620], [72, 620], [20, 568]], { fill: "navy-2", stroke: "ash-3", "stroke-width": 3 }) + poly([[440, 20], [492, 20], [492, 72]], { fill: "brand-blue" }) + poly([[20, 568], [20, 620], [72, 620]], { fill: "brand-blue" }) + poly([[40, 40], [62, 40], [62, 88], [40, 88]], { fill: "none", stroke: "steel", "stroke-width": 5 }) + line([[78, 48], [88, 40], [88, 88]], "steel", 5) + chevron(452, 560, 46, 36, 11, "white"),
   "backdrop-chevron": () => base() + chevron(256, 60, 560, 520, 120, "navy-2") + both(line([[256, 60], [-24, 580]], "navy-3", 4)),
   "backdrop-hall": () => base("ink") + stands(6, 150) + poly([[150, 190], [362, 190], [362, 430], [150, 430]], { fill: "navy" }) + [180, 232, 280, 332].map((x) => poly([[x - 8, 200], [x + 8, 200], [x + 20, 240], [x - 20, 240]], { fill: "navy-3" })).join("") + poly([[150, 430], [362, 430], [560, 640], [-48, 640]], { fill: "navy-2" }) + both(line([[150, 430], [-48, 640]], "ash-3", 3)) + both(poly([[60, 0], [90, 0], [230, 430], [160, 430]], { fill: "steel", "fill-opacity": 0.07 })),

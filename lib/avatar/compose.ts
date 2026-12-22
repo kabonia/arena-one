@@ -3,8 +3,8 @@ import { catalogItem, SLOTS, type CatalogItem, type Loadout, type Slot } from "@
 export const VIEWBOX = { width: 512, height: 640 };
 export const DIMMED_GLOW = 0.4;
 export const MAX_LEGENDARY = 2;
-/** При равной яркости побеждает тот, кто раньше в списке. */
-const GLOW_PRIORITY: Slot[] = ["aura", "ocular", "belt"];
+/** Сначала главные источники, потом акценты на теле. При равной яркости побеждает тот, кто раньше. */
+const GLOW_PRIORITY: Slot[] = ["aura", "ocular", "belt", "tissue", "gi", "exo"];
 const BODY: Slot[] = ["aura", "chassis", "tissue", "gi", "exo", "belt", "ocular"];
 
 export type Layer = { slot: Slot; item: CatalogItem; glowLevel: number; transform?: string };
@@ -34,7 +34,7 @@ export function composeLayers(loadout: Loadout): Layer[] {
     .map((item) => ({
       slot: item.slot,
       item,
-      glowLevel: owner === null || item.slot === owner || !GLOW_PRIORITY.includes(item.slot) ? 1 : DIMMED_GLOW,
+      glowLevel: item.glow === 0 || item.slot === owner ? 1 : DIMMED_GLOW,
       transform: BODY.includes(item.slot) ? fitTransform(fit) : undefined,
     }))
     .sort((a, b) => a.item.z - b.item.z);
