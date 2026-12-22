@@ -17,6 +17,7 @@ import { AGE_GROUPS, AGE_RANGE_TEXT, ageGroupOn, isAdultToday } from "@/lib/judo
 import { RANK_LABELS } from "@/lib/judo/ranks";
 import { categoriesFor, suggestCategory } from "@/lib/judo/weight";
 import type { AppError } from "@/lib/result";
+import { plainError } from "@/lib/validation";
 
 type Name = FieldPath<ApplicationInput>;
 const STEPS: { title: string; fields: Name[] }[] = [
@@ -33,7 +34,7 @@ export function ApplyForm({ event, prefills }: { event: { id: string; title: str
   const [trap, setTrap] = useState("");
   const startedAt = useRef(0);
   const top = useRef<HTMLDivElement>(null);
-  const form = useForm<ApplicationInput, unknown, ApplicationPayload>({ resolver: zodResolver(applicationFormSchema), mode: "onTouched", shouldFocusError: true });
+  const form = useForm<ApplicationInput, unknown, ApplicationPayload>({ resolver: zodResolver(applicationFormSchema, { error: plainError }), mode: "onTouched", shouldFocusError: true });
   const { register, control, formState: { errors, isSubmitting }, setValue, getValues, trigger, reset, handleSubmit } = form;
   const draft = useDraft(event.id, form, step, setStep);
 
