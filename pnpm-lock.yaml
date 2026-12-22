@@ -6,7 +6,7 @@ settings:
 
 patchedDependencies:
   next@15.5.31:
-    hash: 989560c20eb730593693f3ed938c9fc91b6c9badbdf27cb1e2dec1d80ef4fd9c
+    hash: f01229ea37e7c9e19736ac5ee028c0add1a3b72a93942d260ba9df6b88611dc3
     path: patches/next@15.5.31.patch
 
 importers:
@@ -45,10 +45,10 @@ importers:
         version: 1.95.0(@types/react@19.3.4)(react@19.3.1)
       next:
         specifier: 15.5.31
-        version: 15.5.31(patch_hash=989560c20eb730593693f3ed938c9fc91b6c9badbdf27cb1e2dec1d80ef4fd9c)(@playwright/test@1.66.1)(@types/node@22.20.8)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        version: 15.5.31(patch_hash=f01229ea37e7c9e19736ac5ee028c0add1a3b72a93942d260ba9df6b88611dc3)(@playwright/test@1.66.1)(@types/node@22.20.8)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       next-auth:
         specifier: 5.0.0-beta.32
-        version: 5.0.0-beta.32(next@15.5.31(patch_hash=989560c20eb730593693f3ed938c9fc91b6c9badbdf27cb1e2dec1d80ef4fd9c)(@playwright/test@1.66.1)(@types/node@22.20.8)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(nodemailer@7.0.13)(react@19.3.1)
+        version: 5.0.0-beta.32(next@15.5.31(patch_hash=f01229ea37e7c9e19736ac5ee028c0add1a3b72a93942d260ba9df6b88611dc3)(@playwright/test@1.66.1)(@types/node@22.20.8)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(nodemailer@7.0.13)(react@19.3.1)
       nodemailer:
         specifier: ^7.0.13
         version: 7.0.13
@@ -5840,15 +5840,15 @@ snapshots:
 
   natural-compare@1.4.0: {}
 
-  next-auth@5.0.0-beta.32(next@15.5.31(patch_hash=989560c20eb730593693f3ed938c9fc91b6c9badbdf27cb1e2dec1d80ef4fd9c)(@playwright/test@1.66.1)(@types/node@22.20.8)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(nodemailer@7.0.13)(react@19.3.1):
+  next-auth@5.0.0-beta.32(next@15.5.31(patch_hash=f01229ea37e7c9e19736ac5ee028c0add1a3b72a93942d260ba9df6b88611dc3)(@playwright/test@1.66.1)(@types/node@22.20.8)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(nodemailer@7.0.13)(react@19.3.1):
     dependencies:
       '@auth/core': 0.41.3(nodemailer@7.0.13)
-      next: 15.5.31(patch_hash=989560c20eb730593693f3ed938c9fc91b6c9badbdf27cb1e2dec1d80ef4fd9c)(@playwright/test@1.66.1)(@types/node@22.20.8)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      next: 15.5.31(patch_hash=f01229ea37e7c9e19736ac5ee028c0add1a3b72a93942d260ba9df6b88611dc3)(@playwright/test@1.66.1)(@types/node@22.20.8)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       react: 19.3.1
     optionalDependencies:
       nodemailer: 7.0.13
 
-  next@15.5.31(patch_hash=989560c20eb730593693f3ed938c9fc91b6c9badbdf27cb1e2dec1d80ef4fd9c)(@playwright/test@1.66.1)(@types/node@22.20.8)(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
+  next@15.5.31(patch_hash=f01229ea37e7c9e19736ac5ee028c0add1a3b72a93942d260ba9df6b88611dc3)(@playwright/test@1.66.1)(@types/node@22.20.8)(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
     dependencies:
       '@next/env': 15.5.31
       '@swc/helpers': 0.5.15

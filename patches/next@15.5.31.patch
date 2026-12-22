@@ -1,5 +1,5 @@
 diff --git a/dist/compiled/react-dom/cjs/react-dom-client.development.js b/dist/compiled/react-dom/cjs/react-dom-client.development.js
-index 4376913076151ad78dcc4059ad4152fad25478da..acfe822ba423aef22832121e1b696212b36fb8d1 100644
+index 4376913076151ad78dcc4059ad4152fad25478da..214f34ec0387c31614b7a16288881af73c96ee72 100644
 --- a/dist/compiled/react-dom/cjs/react-dom-client.development.js
 +++ b/dist/compiled/react-dom/cjs/react-dom-client.development.js
 @@ -15776,6 +15776,14 @@
@@ -17,8 +17,20 @@ index 4376913076151ad78dcc4059ad4152fad25478da..acfe822ba423aef22832121e1b696212
          default:
            unwindInterruptedWork(current, unitOfWork),
              (unitOfWork = workInProgress =
+@@ -16469,8 +16477,9 @@
+           (workInProgressRootRenderLanes & 62914560) ===
+             workInProgressRootRenderLanes &&
+           now$1() - globalMostRecentFallbackTime < FALLBACK_THROTTLE_MS)
+-          ? (executionContext & RenderContext) === NoContext &&
+-            prepareFreshStack(root, 0)
++          ? (executionContext & RenderContext) === NoContext
++            ? prepareFreshStack(root, 0)
++            : (workInProgressRootPingedLanes |= pingedLanes)
+           : (workInProgressRootPingedLanes |= pingedLanes),
+         workInProgressSuspendedRetryLanes === workInProgressRootRenderLanes &&
+           (workInProgressSuspendedRetryLanes = 0));
 diff --git a/dist/compiled/react-dom/cjs/react-dom-client.production.js b/dist/compiled/react-dom/cjs/react-dom-client.production.js
-index 755076a5cf15273f024c18fdc6a8805f1e36860b..9f656d03b19857cc91150746382d28c2451031fb 100644
+index 755076a5cf15273f024c18fdc6a8805f1e36860b..78ca09674c16959c00e55f6cf2c8f2a7ab9ce11e 100644
 --- a/dist/compiled/react-dom/cjs/react-dom-client.production.js
 +++ b/dist/compiled/react-dom/cjs/react-dom-client.production.js
 @@ -11210,6 +11210,14 @@ function replaySuspendedUnitOfWork(unitOfWork) {
@@ -36,3 +48,14 @@ index 755076a5cf15273f024c18fdc6a8805f1e36860b..9f656d03b19857cc91150746382d28c2
      default:
        unwindInterruptedWork(current, next),
          (next = workInProgress =
+@@ -11733,7 +11741,9 @@ function pingSuspendedRoot(root, wakeable, pingedLanes) {
+       (workInProgressRootRenderLanes & 62914560) ===
+         workInProgressRootRenderLanes &&
+       300 > now() - globalMostRecentFallbackTime)
+-      ? 0 === (executionContext & 2) && prepareFreshStack(root, 0)
++      ? 0 === (executionContext & 2)
++        ? prepareFreshStack(root, 0)
++        : (workInProgressRootPingedLanes |= pingedLanes)
+       : (workInProgressRootPingedLanes |= pingedLanes),
+     workInProgressSuspendedRetryLanes === workInProgressRootRenderLanes &&
+       (workInProgressSuspendedRetryLanes = 0));
