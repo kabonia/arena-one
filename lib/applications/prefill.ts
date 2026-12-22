@@ -12,7 +12,8 @@ export async function getPrefills(actor: Actor | null): Promise<Prefill[]> {
   const where: Prisma.UserWhereInput = actor.role === "ATHLETE" ? { id: actor.id } : actor.role === "PARENT" ? { childLinks: { some: { parentId: actor.id, status: "ACTIVE" } } } : { athleteProfile: { coachId: actor.id } };
   const [me, athletes] = await Promise.all([
     db.user.findUniqueOrThrow({ where: { id: actor.id } }),
-    db.user.findMany({ where: { ...where, deletedAt: null, athleteProfile: { isNot: null } }, include: { athleteProfile: { include: { weightCategory: true } } }, orderBy: { lastName: "asc" }, take: 100 }),
+    // Через AND: у тренера условие тоже по анкете, и одно не должно затереть другое
+    db.user.findMany({ where: { AND: [where, { deletedAt: null, athleteProfile: { isNot: null } }] }, include: { athleteProfile: { include: { weightCategory: true } } }, orderBy: { lastName: "asc" }, take: 100 }),
   ]);
   return athletes.map((a) => {
     const p = a.athleteProfile!;
