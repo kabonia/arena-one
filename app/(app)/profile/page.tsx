@@ -10,6 +10,8 @@ import { Status } from "@/components/ui/status";
 import { getLoadout } from "@/lib/athletes/queries";
 import { getAccount } from "@/lib/auth/account";
 import { requirePage } from "@/lib/auth/guards";
+import { formatMoney } from "@/lib/format";
+import { myPreorders, PREORDER_STATUS } from "@/lib/merch/service";
 
 export const metadata: Metadata = { title: "Профиль" };
 
@@ -17,7 +19,7 @@ export default async function ProfilePage() {
   const actor = await requirePage("/profile", "ATHLETE", "PARENT", "COACH", "ADMIN");
   const me = await getAccount(actor.id);
   const athlete = actor.role === "ATHLETE";
-  const loadout = athlete ? await getLoadout(actor.id) : null;
+  const [loadout, orders] = athlete ? await Promise.all([getLoadout(actor.id), myPreorders(actor.id)]) : [null, []];
   return (
     <div className="mx-auto max-w-2xl space-y-14">
       <SectionTitle as="h1">Профиль</SectionTitle>
@@ -46,6 +48,7 @@ export default async function ProfilePage() {
           </ActionForm>
         </section>
       )}
+      {orders.length > 0 && <section><h2 className="mb-3 text-2xl font-bold">Предзаказы</h2><ul>{orders.map((o) => <li key={o.id} className="flex flex-wrap items-center justify-between gap-2 border-t border-line py-3"><span><span className="font-semibold">{o.variant.product.title}, {o.variant.size}, {o.quantity} шт.</span><span className="block text-muted">{formatMoney(o.quantity * o.variant.product.price)}</span></span><Status tone={PREORDER_STATUS[o.status].tone}>{PREORDER_STATUS[o.status].label}</Status></li>)}</ul></section>}
       <section>
         <h2 className="mb-5 text-2xl font-bold">Пароль</h2>
         <ActionForm action={changePasswordAction} success="Пароль изменён, остальные устройства вышли" resetOnSuccess label="Смена пароля">
