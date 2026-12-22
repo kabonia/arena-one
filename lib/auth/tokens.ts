@@ -37,10 +37,10 @@ export async function peekToken(token: string, kind: TokenKind) {
   return row && row.kind === kind && !row.usedAt && row.expiresAt > new Date() && !row.user.deletedAt && row.user.status !== "BLOCKED" ? row : null;
 }
 
-/** Атомарно: второй параллельный запрос получит null. */
+/** Атомарно: второй параллельный запрос получит null. Заблокированному ссылка доступ не вернёт. */
 export async function consumeToken(tx: Tx, token: string, kind: TokenKind): Promise<string | null> {
   if (!hasValidSignature(token, kind)) return null;
   const tokenHash = digest(token);
-  const { count } = await tx.authToken.updateMany({ where: { tokenHash, kind, usedAt: null, expiresAt: { gt: new Date() } }, data: { usedAt: new Date() } });
+  const { count } = await tx.authToken.updateMany({ where: { tokenHash, kind, usedAt: null, expiresAt: { gt: new Date() }, user: { deletedAt: null, status: { not: "BLOCKED" } } }, data: { usedAt: new Date() } });
   return count ? (await tx.authToken.findUniqueOrThrow({ where: { tokenHash } })).userId : null;
 }

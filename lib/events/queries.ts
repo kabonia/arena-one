@@ -69,7 +69,7 @@ export const getEventBySlug = unstable_cache(
       include: {
         ...cardInclude,
         program: { orderBy: [{ dayNumber: "asc" }, { timeStart: "asc" }] },
-        coaches: { include: { coach: { select: { id: true, firstName: true, lastName: true, coachProfile: true } } } },
+        coaches: { where: { coach: { status: "ACTIVE", deletedAt: null } }, include: { coach: { select: { id: true, firstName: true, lastName: true, coachProfile: true } } } },
       },
     });
     if (!e) return null;

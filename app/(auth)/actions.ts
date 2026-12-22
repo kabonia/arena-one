@@ -80,6 +80,8 @@ export async function resetPasswordAction(form: FormData) { return setPassword("
 export async function onboardAthleteAction(form: FormData): Promise<Result<unknown>> {
   const actor = await getActor();
   if (actor?.role !== "ATHLETE") return fail("FORBIDDEN", "Недостаточно прав");
+  // Второй раз анкету не меняем: дату рождения и вес дальше ведут организатор и тренер
+  if (actor.onboarded) redirect("/cabinet");
   const input = parseInput(athleteOnboardingSchema, formToObject(form));
   if (!input.ok) return input;
   const done = await onboardAthlete(actor, input.data);
@@ -90,6 +92,7 @@ export async function onboardAthleteAction(form: FormData): Promise<Result<unkno
 export async function onboardCoachAction(form: FormData): Promise<Result<unknown>> {
   const actor = await getActor();
   if (actor?.role !== "COACH") return fail("FORBIDDEN", "Недостаточно прав");
+  if (actor.onboarded) redirect("/onboarding");
   const input = parseInput(coachOnboardingSchema, formToObject(form));
   return input.ok ? onboardCoach(actor, input.data) : input;
 }

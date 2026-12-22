@@ -6,7 +6,7 @@ import type { Actor } from "@/lib/auth/guards";
 import { issueToken } from "@/lib/auth/tokens";
 import { db } from "@/lib/db";
 import { saveLoadout } from "@/lib/gamification/progress";
-import { inviteMail } from "@/lib/mail/templates";
+import { coachVerifiedMail, inviteMail } from "@/lib/mail/templates";
 import { sendMail } from "@/lib/mail/send";
 import { pageField, pagesOf, searchField, skipTake } from "@/lib/paging";
 import { fail, ok, type Result } from "@/lib/result";
@@ -51,11 +51,14 @@ export async function verifyCoach(actor: Actor, id: string): Promise<Result<null
   const coach = await db.user.findFirst({ where: { id, role: "COACH", deletedAt: null }, include: { coachProfile: true } });
   if (!coach?.coachProfile) return fail("CONFLICT", "Тренер ещё не заполнил анкету");
   if (coach.status === "BLOCKED") return fail("CONFLICT", "Сначала разблокируйте тренера");
+  if (coach.coachProfile.verified && coach.status === "ACTIVE") return ok(null);
   await db.$transaction(async (tx) => {
     await tx.coachProfile.update({ where: { userId: id }, data: { verified: true, verifiedById: actor.id } });
-    await tx.user.update({ where: { id }, data: { status: "ACTIVE" } });
+    // Прав стало больше: прежние сессии закрываем, вход с новыми правами будет заново
+    await tx.user.update({ where: { id }, data: { status: "ACTIVE", sessionVersion: { increment: 1 } } });
     await audit(tx, { actorId: actor.id, actorRole: actor.role, action: "coach.verified", entity: "User", entityId: id, diff: { status: [coach.status, "ACTIVE"] } });
   });
+  await sendMail(coachVerifiedMail(coach.email, coach.firstName));
   return ok(null);
 }
 
@@ -102,10 +105,14 @@ export async function softDeleteUser(actor: Actor, id: string): Promise<Result<n
   if (id === actor.id) return fail("CONFLICT", "Себя удалить нельзя");
   const user = await db.user.findFirst({ where: { id, deletedAt: null } });
   if (!user) return fail("NOT_FOUND", "Пользователь не найден");
+  const data = { deletedAt: new Date(), status: "BLOCKED" as const, email: `${id}@deleted.invalid` };
   await db.$transaction(async (tx) => {
-    await tx.user.update({ where: { id }, data: { deletedAt: new Date(), status: "BLOCKED", sessionVersion: { increment: 1 } } });
+    // Email освобождаем: человек сможет завести новый кабинет. Прежний адрес остаётся в журнале
+    await tx.user.update({ where: { id }, data: { ...data, sessionVersion: { increment: 1 } } });
     await tx.booking.updateMany({ where: { athleteId: id, status: { in: ["CONFIRMED", "WAITLIST"] } }, data: { status: "CANCELLED" } });
-    await audit(tx, { actorId: actor.id, actorRole: actor.role, action: "user.deleted", entity: "User", entityId: id, diff: { deletedAt: [null, new Date()] } });
+    await tx.parentLink.updateMany({ where: { OR: [{ parentId: id }, { athleteId: id }] }, data: { status: "REVOKED" } });
+    await tx.athleteProfile.updateMany({ where: { coachId: id }, data: { coachId: null } });
+    await audit(tx, { actorId: actor.id, actorRole: actor.role, action: "user.deleted", entity: "User", entityId: id, diff: diffOf(user, data) });
   });
   return ok(null);
 }

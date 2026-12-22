@@ -155,7 +155,7 @@ export const coachEvents = (actor: Actor) =>
 export async function eventRoster(eventId: string) {
   return db.event.findUnique({
     where: { id: eventId },
-    include: { announcements: { orderBy: { createdAt: "desc" }, take: 10, include: { author: { select: { firstName: true, lastName: true } } } }, bookings: { where: { status: { in: ["CONFIRMED", "COMPLETED"] } }, orderBy: { athlete: { lastName: "asc" } }, include: { attendance: true, athlete: { select: { id: true, firstName: true, lastName: true, athleteProfile: { include: { weightCategory: true } } } } } } },
+    include: { announcements: { orderBy: { createdAt: "desc" }, take: 10, include: { author: { select: { firstName: true, lastName: true } } } }, bookings: { where: { status: { in: ["CONFIRMED", "COMPLETED"] }, athlete: { deletedAt: null } }, orderBy: { athlete: { lastName: "asc" } }, include: { attendance: true, athlete: { select: { id: true, firstName: true, lastName: true, athleteProfile: { include: { weightCategory: true } } } } } } },
   });
 }
 

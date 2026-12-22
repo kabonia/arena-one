@@ -25,3 +25,6 @@ export const decisionMail = (to: string, eventTitle: string, dates: string, stat
 export const coachMail = (to: string, eventTitle: string, athlete: string): Mail => ({
   to, subject: `Новый участник: ${eventTitle}`, text: `На «${eventTitle}» подтверждён участник: ${athlete}.\nСписок группы: ${url("/coach")}${sign}`,
 });
+export const coachVerifiedMail = (to: string, firstName: string): Mail => ({
+  to, subject: "Кабинет тренера открыт", text: `${firstName}, здравствуйте!\n\nАнкету проверили, кабинет тренера открыт. Войдите заново:\n${url("/login?next=/coach")}${sign}`,
+});

@@ -123,6 +123,7 @@ export const inviteParentSchema = z.object({ firstName: name("Имя родит�
 export async function inviteParent(actor: Actor, input: z.output<typeof inviteParentSchema>): Promise<Result<null>> {
   const existing = await db.user.findUnique({ where: { email: input.email } });
   if (existing && existing.role !== "PARENT") return fail("CONFLICT", "Проверьте поля формы", { email: "Этот email занят другой ролью" });
+  if (existing?.status === "BLOCKED") return fail("CONFLICT", "Проверьте поля формы", { email: "Кабинет с этим email закрыт. Напиши организатору" });
   const token = await db.$transaction(async (tx) => {
     const parent = existing ?? (await tx.user.create({ data: { ...input, role: "PARENT", status: "PENDING" } }));
     const active = existing?.status === "ACTIVE";

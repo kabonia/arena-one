@@ -70,7 +70,7 @@ export async function getOwnedItems(userId: string): Promise<string[]> {
 
 /** Только внутри одного сбора: XP берём из начислений, привязанных к нему. */
 export async function getLeaderboard(eventId: string) {
-  const bookings = await db.booking.findMany({ where: { eventId, status: { in: ["CONFIRMED", "COMPLETED"] } }, include: { athlete: { select: { id: true, firstName: true, lastName: true, athleteProfile: { select: { level: true, ageGroup: true } } } } } });
+  const bookings = await db.booking.findMany({ where: { eventId, status: { in: ["CONFIRMED", "COMPLETED"] }, athlete: { deletedAt: null } }, include: { athlete: { select: { id: true, firstName: true, lastName: true, athleteProfile: { select: { level: true, ageGroup: true } } } } } });
   const sums = await db.xpTransaction.groupBy({ by: ["userId"], where: { eventId, userId: { in: bookings.map((b) => b.athleteId) } }, _sum: { amount: true } });
   const xp = new Map(sums.map((s) => [s.userId, s._sum.amount ?? 0]));
   const rows = bookings.map((b) => ({ userId: b.athleteId, name: shortName(b.athlete), level: b.athlete.athleteProfile?.level ?? 1, group: b.athlete.athleteProfile?.ageGroup ?? null, xp: xp.get(b.athleteId) ?? 0 })).sort((a, b) => b.xp - a.xp || a.name.localeCompare(b.name, "ru"));
