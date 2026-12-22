@@ -74,9 +74,12 @@ export const previewEvents = (ids: string[]) =>
 
 export async function applyToEvents(actor: Actor, { op, ids }: z.output<typeof bulkSchema>): Promise<Result<{ count: number }>> {
   return db.$transaction(async (tx) => {
-    const events = await tx.event.findMany({ where: { id: { in: ids }, deletedAt: null }, include: { _count: { select: { bookings: { where: { status: "CONFIRMED" } } } } } });
-    const busy = op === "delete" ? events.find((e) => e._count.bookings && e.endDate >= today()) : undefined;
-    if (busy) return fail("CONFLICT", `«${busy.title}»: есть подтверждённые участники. Сначала перенесите или отмените их заявки.`);
+    const events = await tx.event.findMany({
+      where: { id: { in: ids }, deletedAt: null },
+      include: { _count: { select: { bookings: { where: { status: { in: ["CONFIRMED", "WAITLIST"] } } }, applications: { where: { status: { in: ["NEW", "PROCESSING", "NEEDS_REVIEW"] } } } } } },
+    });
+    const busy = op === "delete" ? events.find((e) => e.endDate >= today() && (e._count.bookings || e._count.applications)) : undefined;
+    if (busy) return fail("CONFLICT", `«${busy.title}»: есть участники, лист ожидания или неразобранные заявки. Сначала отклоните их с причиной.`);
     const data = op === "delete" ? { deletedAt: new Date(), published: false } : { published: op === "publish" };
     for (const e of events) {
       await tx.event.update({ where: { id: e.id }, data });

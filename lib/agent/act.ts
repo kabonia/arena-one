@@ -70,8 +70,14 @@ export async function act({ applicationId, outcome: wanted, normalized: n, reaso
     const [locked] = await tx.$queryRaw<{ status: ApplicationStatus }[]>`SELECT status FROM "Application" WHERE id = ${applicationId} FOR UPDATE`;
     if (by.role === "AGENT" && locked!.status !== "PROCESSING") return { applied: false, status: locked!.status };
 
-    const event = await tx.event.findUniqueOrThrow({ where: { id: app.eventId }, include: { coaches: { include: { coach: true } } } });
-    const taken = await tx.booking.count({ where: { eventId: event.id, status: { in: [...TAKEN] }, ...(app.athleteId ? { athleteId: { not: app.athleteId } } : {}) } });
+    const event = await tx.event.findUniqueOrThrow({ where: { id: app.eventId }, include: { coaches: { where: { coach: { status: "ACTIVE", deletedAt: null } }, include: { coach: true } } } });
+    // Своё место второй раз не занимаем: ни в этой заявке, ни если спортсмен уже в списке
+    const taken = await tx.booking.count({
+      where: {
+        eventId: event.id, status: { in: [...TAKEN] }, OR: [{ sourceApplicationId: null }, { sourceApplicationId: { not: applicationId } }],
+        ...(n.athleteEmail ? { athlete: { email: { not: n.athleteEmail } } } : {}),
+      },
+    });
     let outcome = wanted;
     if (outcome === "CONFIRM" && taken >= event.capacity) {
       if (by.role === "ADMIN") throw new CapacityError("Свободных мест нет. Увеличьте вместимость или отправьте в лист ожидания.");
@@ -92,10 +98,14 @@ export async function act({ applicationId, outcome: wanted, normalized: n, reaso
     }
     if (athleteId) {
       if (outcome === "REJECT") await tx.booking.updateMany({ where: { sourceApplicationId: applicationId }, data: { status: "CANCELLED" } });
-      else await tx.booking.upsert({
-        where: { eventId_athleteId: { eventId: event.id, athleteId } },
-        create: { eventId: event.id, athleteId, status: BOOKING[outcome], sourceApplicationId: applicationId }, update: { status: BOOKING[outcome], sourceApplicationId: applicationId },
-      });
+      else {
+        // Email исправили после решения: прежний кабинет место больше не держит
+        await tx.booking.updateMany({ where: { sourceApplicationId: applicationId, athleteId: { not: athleteId } }, data: { status: "CANCELLED", sourceApplicationId: null } });
+        await tx.booking.upsert({
+          where: { eventId_athleteId: { eventId: event.id, athleteId } },
+          create: { eventId: event.id, athleteId, status: BOOKING[outcome], sourceApplicationId: applicationId }, update: { status: BOOKING[outcome], sourceApplicationId: applicationId },
+        });
+      }
     }
 
     const status = STATUS[by.role][outcome];

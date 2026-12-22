@@ -32,10 +32,12 @@ export async function decideByAdmin(actor: Actor, id: string, input: z.output<ty
   const fixed = { ...edits, lastName: titleCase(edits.lastName), firstName: titleCase(edits.firstName), middleName: edits.middleName ? titleCase(edits.middleName) : null, ageGroup: ageGroupOn(birth, app.event.startDate), age: ageOn(birth, app.event.startDate) };
   const normalized: Normalized = { ...before, ...fixed };
   if (outcome !== "REJECT") {
+    if (app.event.deletedAt) return fail("CONFLICT", "Мероприятие удалено, принять заявку нельзя");
     if (!normalized.ageGroup) return fail("VALIDATION", "Проверьте поля формы", { birthDate: `На дату старта ${normalized.age}, принимаем ${AGE_RANGE_TEXT}` });
     if (!normalized.consentParent || !normalized.consentData) return fail("VALIDATION", "В заявке нет согласий, принять её нельзя");
     const owner = await db.user.findUnique({ where: { email: normalized.athleteEmail! } });
     if (owner && owner.role !== "ATHLETE") return fail("VALIDATION", "Проверьте поля формы", { athleteEmail: "Этот email занят другой ролью" });
+    if (owner?.status === "BLOCKED") return fail("VALIDATION", "Проверьте поля формы", { athleteEmail: "Кабинет с этим email заблокирован. Сначала разблокируйте его" });
   }
   const diff = diffOf(before, fixed);
   try {

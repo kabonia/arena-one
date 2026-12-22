@@ -23,7 +23,7 @@ export async function loadContext(client: Db, app: { id: string; eventId: string
     return (!!n.athleteEmail && other.athleteEmail === n.athleteEmail) || (!!n.submitter.phone && other.submitter.phone === n.submitter.phone && other.birthDate === n.birthDate);
   });
   const by = app.submittedById;
-  const trusted = !!account && !!by && account.role === "ATHLETE" && (account.id === by || account.athleteProfile?.coachId === by || account.childLinks.some((l) => l.parentId === by) || (await client.user.findUnique({ where: { id: by } }))?.role === "ADMIN");
+  const trusted = !!account && !!by && account.role === "ATHLETE" && account.status !== "BLOCKED" && (account.id === by || account.athleteProfile?.coachId === by || account.childLinks.some((l) => l.parentId === by) || (await client.user.findUnique({ where: { id: by } }))?.role === "ADMIN");
   const bookings = account?.bookings ?? [];
   return {
     today: today(),
