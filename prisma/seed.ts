@@ -192,11 +192,12 @@ async function seedApplications() {
     const status = statuses[i]!;
     const birth = new Date(Date.UTC(T.getUTCFullYear() - age, T.getUTCMonth() - 5, 10));
     const group = age <= 14 ? "U15" : age <= 17 ? "U18" : "U21";
+    const mother = `${lastName.replace(/(ов|ев|ин)$/, "$1а")} Анна`;
     const payload = {
-      submitterRole: "PARENT", submitterName: `${lastName} Анна`.replace("ов Анна", "ова Анна"), submitterPhone: `+7900000040${i}`, submitterEmail: `family${i + 1}@example.com`, lastName, firstName, birthDate: isoDay(birth), gender, city: "Сочи",
+      submitterRole: "PARENT", submitterName: mother, submitterPhone: `+7900000040${i}`, submitterEmail: `family${i + 1}@example.com`, lastName, firstName, birthDate: isoDay(birth), gender, city: "Сочи",
       athleteEmail: [3, 4, 5].includes(i) ? (i === 3 ? "athlete@arena-one.local" : `athlete${i - 2}@arena-one.local`) : i === 2 ? "athlete6@arena-one.local" : `young${i + 1}@example.com`,
       weightKg, weightCategory: i === 0 ? "-50" : suggestCategory(weightKg, categoriesFor(group, gender))!.label, rank: i === 1 ? "UNSURE" : "YOUTH_II", experienceYears: 4, club: "СШОР по дзюдо",
-      emergencyContactName: `${lastName} Анна`, emergencyContactPhone: `+7900000040${i}`, consentParent: true, consentData: true,
+      emergencyContactName: mother, emergencyContactPhone: `+7900000040${i}`, consentParent: true, consentData: true,
       ...(i === 1 ? { comment: "Разряд вроде бы второй, но книжку ещё не выдали" } : {}), ...(i === 9 ? { comment: "Можно ли приехать на день позже и жить с братом в одном номере?" } : {}),
     };
     const athleteId = [3, 4, 5].includes(i) ? `seed-athlete-${pad(i - 2)}` : null;
@@ -217,7 +218,7 @@ async function seedApplications() {
 async function seedMerch() {
   for (const [i, m] of MERCH.entries()) {
     const { sizes, ...data } = m;
-    await db.merchProduct.upsert({ where: { slug: m.slug }, create: { ...data, sort: i, variants: { create: sizes.map((size, sort) => ({ size, sort })) } }, update: {} });
+    await db.merchProduct.upsert({ where: { slug: m.slug }, create: { ...data, sort: i, variants: { create: sizes.map((size, sort) => ({ id: `seed-size-${m.slug}-${sort + 1}`, size, sort })) } }, update: {} });
   }
 }
 
