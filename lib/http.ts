@@ -11,7 +11,8 @@ export const respond = <T>(result: Result<T>, okStatus = 200) =>
 /** CSRF для route handlers. Server actions проверяет сам Next. */
 export function sameOrigin(request: Request): boolean {
   const origin = request.headers.get("origin");
-  if (!origin) return false;
+  // Из песочницы и после чужих редиректов браузер присылает строку «null»
+  if (!origin || !URL.canParse(origin)) return false;
   const host = request.headers.get("x-forwarded-host") ?? request.headers.get("host");
   return origin === new URL(getBaseUrl()).origin || new URL(origin).host === host;
 }

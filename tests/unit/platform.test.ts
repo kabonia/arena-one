@@ -33,7 +33,7 @@ describe("свой источник запроса", () => {
   const from = (headers: Record<string, string>) => sameOrigin(new Request("http://localhost:3000/api/applications", { method: "POST", headers }));
   it("свой адрес", () => expect(from({ origin: "http://localhost:3000" })).toBe(true));
   it("за прокси сверяет адрес, который видел человек", () => expect(from({ origin: "https://arena.test", "x-forwarded-host": "arena.test" })).toBe(true));
-  it.each<Record<string, string>>([{}, { origin: "https://evil.test" }, { origin: "https://evil.test", host: "localhost:3000" }])("чужой или пустой: %j", (headers) => expect(from(headers)).toBe(false));
+  it.each<Record<string, string>>([{}, { origin: "null" }, { origin: "https://evil.test" }, { origin: "https://evil.test", host: "localhost:3000" }])("чужой или пустой: %j", (headers) => expect(from(headers)).toBe(false));
 });
 
 describe("тело запроса", () => {
