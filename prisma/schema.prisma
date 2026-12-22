@@ -540,7 +540,7 @@ model AvatarConfig {
   profile    AthleteProfile?
 }
 
-/// Только вставка, никогда не UPDATE (триггер в миграции)
+/// Только вставка: UPDATE и DELETE запрещены триггером
 model XpTransaction {
   id        String   @id @default(cuid())
   userId    String
@@ -551,7 +551,7 @@ model XpTransaction {
   /// Сбор, внутри которого начислено: основа лидерборда
   eventId   String?
   createdAt DateTime @default(now())
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id])
 
   @@unique([userId, reason, refId])
   @@index([eventId, userId])
