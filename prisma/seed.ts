@@ -109,7 +109,7 @@ function history(index: number, athleteId: string, coachId: string, weight: numb
         ["RESTING_PULSE", Math.round(74 - week * 0.9 + (rand() - 0.5) * 6)], ["UCHIKOMI", Math.round((180 * form * growth) / 10) * 10], ["RANDORI_ROUNDS", 2 + Math.round(rand() * 3 * form)],
         ["GRIP", Math.round(weight * 0.52 * form * growth * 2) / 2], ["READINESS", 6 + Math.round(rand() * 3)],
       ];
-      if (d === 0) values.push(["WEIGHT", Math.round((weight - 1.2 + week * 0.15 + (rand() - 0.5) * 0.4) * 10) / 10]);
+      if (d === 0) values.push(["WEIGHT", week === 7 ? weight : Math.round((weight - 1.2 + week * 0.15 + (rand() - 0.5) * 0.4) * 10) / 10]);
       if (d === 1) values.push(["NEWAZA_HOLD", Math.min(60, Math.round(16 * form * growth + rand() * 3))]);
       if (d === 2 && week % 2) values.push(["IPPON", rand() > 0.55 ? 1 : 0], ["WAZAARI", Math.round(rand() * 2)], ["SHIDO", Math.round(rand())]);
       for (const [type, value] of values) {

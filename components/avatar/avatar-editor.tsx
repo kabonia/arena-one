@@ -73,7 +73,7 @@ export function AvatarEditor({ saved, owned, layers: initial }: { saved: Loadout
         <LazyMotion features={domAnimation} strict>
           <MotionConfig reducedMotion="user">
             <m.div key={Object.values(current).join()} initial={{ scale: 0.985 }} animate={{ scale: 1 }} transition={{ type: "spring", stiffness: 420, damping: 24 }} role="img" aria-label={describeLoadout(current)}
-              className="av-live cut mx-auto aspect-[4/5] h-[min(44svh,30rem)] overflow-hidden bg-navy-deep lg:h-auto lg:w-full [&>svg]:block [&>svg]:size-full" dangerouslySetInnerHTML={{ __html: composeSvg(current, layers) }} />
+              className="av-live cut mx-auto aspect-[4/5] h-[min(37svh,30rem)] overflow-hidden bg-navy-deep lg:h-auto lg:w-full [&>svg]:block [&>svg]:size-full" dangerouslySetInnerHTML={{ __html: composeSvg(current, layers) }} />
           </MotionConfig>
         </LazyMotion>
       </div>
@@ -90,8 +90,8 @@ export function AvatarEditor({ saved, owned, layers: initial }: { saved: Loadout
             </div>
           )}
         </fieldset>
-        <p role="status" className="min-h-12 py-2 leading-snug text-muted">{message}</p>
-        <div className="flex gap-3">
+        <p role="status" className="min-h-10 pt-2 leading-snug text-muted">{message}</p>
+        <div className="sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] z-10 -mx-5 flex gap-3 bg-navy px-5 py-3 md:static md:mx-0 md:px-0">
           <Button loading={saving} disabled={!dirty} onClick={save} className="flex-1 lg:flex-none">Сохранить аватар</Button>
           <Button variant="outline" disabled={!dirty || saving} onClick={() => { setCurrent(stored); setMessage("Вернули сохранённый образ"); }}>Отменить</Button>
         </div>
@@ -106,7 +106,7 @@ function Item({ item, art, open, chosen, onChoose }: { item: CatalogItem; art?: 
     <label className={cn("relative flex w-32 shrink-0 cursor-pointer snap-start flex-col border-2 border-line p-2 has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent lg:w-auto", chosen && "border-blue bg-navy-raised")}>
       {/* Закрытый предмет остаётся в фокусе и называет условие, поэтому не disabled */}
       <input type="radio" name={item.slot} value={item.code} checked={chosen} onChange={onChoose} aria-disabled={!open || undefined} aria-describedby={note} className="sr-only" />
-      <span className={cn("block h-24 bg-navy-deep", !open && "av-locked")} aria-hidden>
+      <span className={cn("block h-20 bg-navy-deep", !open && "av-locked")} aria-hidden>
         {art === undefined ? <span className="block size-full animate-pulse bg-navy-raised" /> : art ? <span className="block size-full [&>svg]:size-full" dangerouslySetInnerHTML={{ __html: `<svg viewBox="${CROP[item.slot]}">${art}</svg>` }} /> : <Ban className="m-auto size-full p-8 text-muted" />}
       </span>
       <span className="mt-2 font-semibold leading-tight">{item.name}</span>

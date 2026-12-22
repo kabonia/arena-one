@@ -20,7 +20,7 @@ export default async function HomePage() {
     <>
       <section className="on-dark diagonal bg-navy">
         <Image src="/covers/tatami.webp" alt="" fill priority sizes="100vw" className="object-cover object-[60%_70%] opacity-55 md:opacity-80" />
-        <div className="shell relative flex min-h-[min(38rem,calc(100svh-8rem))] flex-col justify-end gap-6 pb-10 pt-16 md:min-h-[36rem] md:justify-center">
+        <div className="shell over-diagonal flex min-h-[min(38rem,calc(100svh-8rem))] flex-col justify-end gap-6 pb-10 pt-16 md:min-h-[36rem] md:justify-center">
           <h1 className="display max-w-[11ch] text-[4.25rem] md:text-9xl">Готовься сегодня. Побеждай <Accent>завтра</Accent></h1>
           <p className="max-w-[40ch] text-lg">Сборы, турниры и семинары по дзюдо в Сочи. От дзюдоистов для дзюдоистов.</p>
           <div className="flex flex-col gap-3 sm:flex-row">

@@ -189,11 +189,18 @@
     pointer-events: none;
   }
 }
+/* Содержимое поверх диагонали: линия не должна перечёркивать текст и кнопки */
+@utility over-diagonal {
+  position: relative;
+  z-index: 1;
+}
 @utility skeleton {
   background: var(--disabled);
   animation: skeleton 1.4s ease-in-out infinite;
 }
+/* Горизонтальная лента. relative держит внутри скрытые подписи: без него они растягивают страницу */
 @utility no-scrollbar {
+  position: relative;
   scrollbar-width: none;
   &::-webkit-scrollbar { display: none; }
 }
