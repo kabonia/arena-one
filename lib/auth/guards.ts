@@ -70,3 +70,12 @@ export async function canSeeLeaderboard(actor: Pick<Actor, "id" | "role">, event
     case "PARENT": return !!(await db.booking.findFirst({ where: { ...confirmed, athlete: { childLinks: { some: { parentId: actor.id, status: "ACTIVE" } } } } }));
   }
 }
+
+/** Чужой аватар виден там же, где лидерборд: участникам общего сбора, их родителям и тренерам. */
+export async function canSeeAvatar(actor: Pick<Actor, "id" | "role">, athleteId: string): Promise<boolean> {
+  if (actor.id === athleteId || (await canAccessAthlete(actor, athleteId, "athlete", "read"))) return true;
+  if (actor.role === "COACH") return false;
+  const confirmed = { status: { in: ["CONFIRMED" as const, "COMPLETED" as const] } };
+  const viewer: Prisma.UserWhereInput = actor.role === "PARENT" ? { childLinks: { some: { parentId: actor.id, status: "ACTIVE" } } } : { id: actor.id };
+  return !!(await db.booking.findFirst({ where: { athleteId, ...confirmed, event: { bookings: { some: { ...confirmed, athlete: viewer } } } } }));
+}
