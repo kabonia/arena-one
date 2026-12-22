@@ -1,0 +1,212 @@
+@import "tailwindcss";
+
+@font-face { font-family: "Sofia Sans"; src: url("/fonts/sofia-sans-cyrillic-wght-normal.woff2") format("woff2"); font-weight: 1 1000; font-display: swap; unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+@font-face { font-family: "Sofia Sans"; src: url("/fonts/sofia-sans-latin-wght-normal.woff2") format("woff2"); font-weight: 1 1000; font-display: swap; unicode-range: U+0000-00FF, U+2000-206F, U+20AC, U+20BD, U+2122, U+2212; }
+@font-face { font-family: "Sofia Sans Extra Condensed"; src: url("/fonts/sofia-sans-extra-condensed-cyrillic-wght-normal.woff2") format("woff2"); font-weight: 1 1000; font-display: swap; unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+@font-face { font-family: "Sofia Sans Extra Condensed"; src: url("/fonts/sofia-sans-extra-condensed-latin-wght-normal.woff2") format("woff2"); font-weight: 1 1000; font-display: swap; unicode-range: U+0000-00FF, U+2000-206F, U+20AC, U+20BD, U+2122, U+2212; }
+/* Запасной шрифт той же ширины: заголовки не прыгают, пока грузится основной */
+@font-face { font-family: "Condensed Fallback"; src: local("Arial Narrow"), local("Liberation Sans Narrow"), local("Arial"); size-adjust: 72%; ascent-override: 128%; }
+
+:root {
+  /* Бренд: единственный источник правды */
+  --brand-navy: #0B1530;
+  --brand-blue: #146BFF;
+  --brand-white: #FFFFFF;
+
+  /* Производные ступени */
+  --brand-navy-deep: color-mix(in srgb, var(--brand-navy) 72%, black);
+  --brand-navy-raised: color-mix(in srgb, var(--brand-navy) 91%, var(--brand-white));
+  --brand-navy-line: color-mix(in srgb, var(--brand-navy) 78%, var(--brand-white));
+  --brand-blue-press: color-mix(in srgb, var(--brand-blue) 80%, var(--brand-navy));
+  --brand-blue-soft: color-mix(in srgb, var(--brand-blue) 58%, var(--brand-white));
+  --brand-blue-wash: color-mix(in srgb, var(--brand-blue) 9%, var(--brand-white));
+
+  /* Семантика: приглушённая, всегда вместе с иконкой и текстом */
+  --state-ok: #1F6B4F;
+  --state-ok-wash: #E6F1EC;
+  --state-warn: #7A5410;
+  --state-warn-wash: #F6EEDC;
+  --state-error: #9B2F3A;
+  --state-error-wash: #F8E8EA;
+
+  /* Поверхности светлой темы */
+  --bg: var(--brand-white);
+  --fg: var(--brand-navy);
+  --muted: color-mix(in srgb, var(--brand-navy) 70%, var(--brand-white));
+  --line: color-mix(in srgb, var(--brand-navy) 16%, var(--brand-white));
+  --field-line: color-mix(in srgb, var(--brand-navy) 52%, var(--brand-white));
+  --card: var(--brand-white);
+  --surface: color-mix(in srgb, var(--brand-navy) 4%, var(--brand-white));
+  --accent-text: var(--brand-blue-press);
+  --disabled: color-mix(in srgb, var(--brand-navy) 12%, var(--brand-white));
+  --disabled-fg: color-mix(in srgb, var(--brand-navy) 62%, var(--brand-white));
+
+  /* Аватар: материалы корпуса, цвета поясов и свечение. Циан только в свечении */
+  --av-ink: #070D20;
+  --av-navy: #0B1530;
+  --av-navy-2: #17244A;
+  --av-navy-3: #263760;
+  --av-ash: #8791A6;
+  --av-ash-2: #5F6A82;
+  --av-ash-3: #3E4861;
+  --av-bone: #DDD9D0;
+  --av-bone-2: #B4AFA6;
+  --av-steel: #A9B8CC;
+  --av-steel-2: #6E8099;
+  --av-deep: #141C3A;
+  --av-white: #FFFFFF;
+  --av-glow-blue: #146BFF;
+  --av-glow-cyan: #7FD4FF;
+  --av-belt-white: #EEF1F6;
+  --av-belt-yellow: #D9B23A;
+  --av-belt-orange: #C9732B;
+  --av-belt-green: #2F7A55;
+  --av-belt-brown: #6B4630;
+  --av-belt-black: #0A0C12;
+}
+
+.on-dark {
+  --bg: var(--brand-navy);
+  --fg: var(--brand-white);
+  --muted: color-mix(in srgb, var(--brand-white) 74%, var(--brand-navy));
+  --line: var(--brand-navy-line);
+  --field-line: color-mix(in srgb, var(--brand-white) 50%, var(--brand-navy));
+  --card: var(--brand-navy-raised);
+  --surface: var(--brand-navy-raised);
+  --accent-text: var(--brand-blue-soft);
+  --disabled: color-mix(in srgb, var(--brand-white) 16%, var(--brand-navy));
+  --disabled-fg: color-mix(in srgb, var(--brand-white) 62%, var(--brand-navy));
+  --state-ok: #8CCFB0;
+  --state-ok-wash: #14312F;
+  --state-warn: #E2C078;
+  --state-warn-wash: #2F2A28;
+  --state-error: #F0A4AC;
+  --state-error-wash: #33202F;
+  color: var(--fg);
+}
+
+@theme inline {
+  --color-*: initial;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+  --color-navy: var(--brand-navy);
+  --color-navy-deep: var(--brand-navy-deep);
+  --color-navy-raised: var(--brand-navy-raised);
+  --color-navy-line: var(--brand-navy-line);
+  --color-blue: var(--brand-blue);
+  --color-blue-press: var(--brand-blue-press);
+  --color-blue-soft: var(--brand-blue-soft);
+  --color-blue-wash: var(--brand-blue-wash);
+  --color-white: var(--brand-white);
+  --color-bg: var(--bg);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-field: var(--field-line);
+  --color-card: var(--card);
+  --color-surface: var(--surface);
+  --color-accent: var(--accent-text);
+  --color-disabled: var(--disabled);
+  --color-disabled-fg: var(--disabled-fg);
+  --color-ok: var(--state-ok);
+  --color-ok-wash: var(--state-ok-wash);
+  --color-warn: var(--state-warn);
+  --color-warn-wash: var(--state-warn-wash);
+  --color-error: var(--state-error);
+  --color-error-wash: var(--state-error-wash);
+  --font-sans: "Sofia Sans", system-ui, sans-serif;
+  --font-display: "Sofia Sans Extra Condensed", "Condensed Fallback", sans-serif;
+}
+
+@layer base {
+  html { -webkit-text-size-adjust: 100%; scroll-padding: 5rem 0 6rem; }
+  body { background: var(--bg); color: var(--fg); font-family: var(--font-sans); font-size: 1.0625rem; line-height: 1.5; font-variant-numeric: lining-nums; }
+  button, [role="button"], summary, label:has(input[type="radio"], input[type="checkbox"]) { cursor: pointer; }
+  :focus-visible { outline: 3px solid var(--brand-blue); outline-offset: 2px; }
+  .on-dark :focus-visible { outline-color: var(--brand-blue-soft); }
+}
+
+@utility display {
+  font-family: var(--font-display);
+  font-weight: 800;
+  text-transform: uppercase;
+  line-height: 0.94;
+  letter-spacing: 0;
+  text-wrap: balance;
+}
+@utility caps {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  line-height: 1.35;
+}
+@utility shell {
+  width: 100%;
+  max-width: 76rem;
+  margin-inline: auto;
+  padding-inline: 1.25rem;
+  @media (width >= 48rem) { padding-inline: 2rem; }
+}
+/* Угловой срез 45° из рамочной системы бренда */
+@utility cut {
+  --cut: 1.25rem;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%);
+}
+@utility cut-sm {
+  --cut: 0.625rem;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%);
+}
+/* Карточка с рамкой: clip-path съедает border, поэтому линия это подложка */
+@utility cut-card {
+  --cut: 1.25rem;
+  position: relative;
+  isolation: isolate;
+  background: var(--line);
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%);
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 1px;
+    z-index: -1;
+    background: var(--card);
+    clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%);
+  }
+}
+/* Фирменная диагональ */
+@utility diagonal {
+  position: relative;
+  overflow: hidden;
+  &::after {
+    content: "";
+    position: absolute;
+    top: -5%;
+    bottom: -5%;
+    right: 9%;
+    width: 3px;
+    background: var(--brand-blue);
+    transform: skewX(-15deg);
+    pointer-events: none;
+  }
+}
+@utility skeleton {
+  background: var(--disabled);
+  animation: skeleton 1.4s ease-in-out infinite;
+}
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar { display: none; }
+}
+@keyframes skeleton { 50% { opacity: 0.45; } }
+@keyframes toast-in { from { transform: translateY(1rem); opacity: 0; } }
+@keyframes av-breathe { 50% { opacity: 0.62; } }
+
+/* Свечение аватара: уровень задаёт сборщик на группе слота */
+.av-glow { opacity: var(--glow-level, 1); }
+.av-live .av-pulse { animation: av-breathe 3.2s ease-in-out infinite; }
+.av-locked svg, .av-locked img { filter: brightness(0) opacity(0.42); }
+.on-dark .av-locked svg, .on-dark .av-locked img { filter: brightness(0) invert(1) opacity(0.3); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
