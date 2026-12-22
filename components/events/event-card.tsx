@@ -6,7 +6,7 @@ import type { EventCard as Event } from "@/lib/events/queries";
 import { EVENT_TYPE_LABELS } from "@/lib/events/schema";
 import { formatDateRange, formatMoney } from "@/lib/format";
 
-export function EventCard({ event, priority }: { event: Event; priority?: boolean }) {
+export function EventCard({ event, priority, as: Heading = "h3" }: { event: Event; priority?: boolean; as?: "h2" | "h3" }) {
   return (
     <article className="cut-card group relative flex flex-col">
       <div className="diagonal relative m-px aspect-[16/9] bg-navy">
@@ -14,7 +14,7 @@ export function EventCard({ event, priority }: { event: Event; priority?: boolea
         <span className="caps absolute left-0 top-0 bg-navy px-3 py-2 text-white">{EVENT_TYPE_LABELS[event.type]}{event.group ? ` / ${event.group}` : ""}</span>
       </div>
       <div className="flex flex-1 flex-col gap-3 p-5">
-        <h3 className="display text-3xl"><Link href={`/events/${event.slug}`} className="after:absolute after:inset-0 group-hover:text-accent focus-visible:outline-offset-4">{event.title}</Link></h3>
+        <Heading className="display text-3xl"><Link href={`/events/${event.slug}`} className="after:absolute after:inset-0 group-hover:text-accent focus-visible:outline-offset-4">{event.title}</Link></Heading>
         <ul className="space-y-1.5 text-muted">
           <li className="flex items-center gap-2"><CalendarDays className="size-5 shrink-0" aria-hidden />{formatDateRange(new Date(event.startDate), new Date(event.endDate))}</li>
           <li className="flex items-center gap-2"><MapPin className="size-5 shrink-0" aria-hidden />{event.city}</li>
