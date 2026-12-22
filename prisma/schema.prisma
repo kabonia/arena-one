@@ -1,0 +1,687 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ATHLETE
+  PARENT
+  COACH
+  ADMIN
+  AGENT
+}
+
+enum UserStatus {
+  ACTIVE
+  PENDING
+  BLOCKED
+}
+
+enum Gender {
+  MALE
+  FEMALE
+}
+
+enum EventGender {
+  MALE
+  FEMALE
+  ANY
+}
+
+enum AgeGroupCode {
+  U13
+  U15
+  U18
+}
+
+enum Rank {
+  NONE
+  YOUTH_III
+  YOUTH_II
+  YOUTH_I
+  III
+  II
+  I
+  KMS
+  MS
+}
+
+enum LinkStatus {
+  PENDING
+  ACTIVE
+  REVOKED
+}
+
+enum EventType {
+  CAMP
+  TOURNAMENT
+  SEMINAR
+  CERTIFICATION
+}
+
+enum ProgramKind {
+  CARDIO
+  UCHIKOMI
+  NAGEKOMI
+  TACHIWAZA
+  NEWAZA
+  STRENGTH
+  STRETCHING
+  THEORY
+  RECOVERY
+  BANYA
+  MEAL
+  TOURNAMENT
+  OTHER
+}
+
+enum ApplicationStatus {
+  NEW
+  PROCESSING
+  AUTO_CONFIRMED
+  AUTO_WAITLIST
+  NEEDS_REVIEW
+  CONFIRMED
+  WAITLIST
+  REJECTED
+}
+
+enum BookingStatus {
+  CONFIRMED
+  WAITLIST
+  CANCELLED
+  COMPLETED
+}
+
+enum MetricType {
+  WEIGHT
+  RESTING_PULSE
+  UCHIKOMI
+  RANDORI_ROUNDS
+  NEWAZA_HOLD
+  GRIP
+  READINESS
+  IPPON
+  WAZAARI
+  SHIDO
+}
+
+enum Rarity {
+  BASE
+  RARE
+  EPIC
+  LEGENDARY
+}
+
+enum AvatarSlot {
+  BACKDROP
+  AURA
+  CHASSIS
+  TISSUE
+  GI
+  EXO
+  BELT
+  OCULAR
+}
+
+enum XpReason {
+  ATTENDANCE
+  WEIGH_IN
+  METRICS_FILLED
+  PERSONAL_RECORD
+  CAMP_COMPLETED
+  TOURNAMENT_WIN
+  ACHIEVEMENT
+  REVERSAL
+}
+
+enum AgentRunState {
+  RUNNING
+  SUCCEEDED
+  FAILED
+  DRY_RUN
+}
+
+enum AgentDecision {
+  AUTO_CONFIRM
+  AUTO_WAITLIST
+  AUTO_REJECT
+  NEEDS_REVIEW
+}
+
+enum PreorderStatus {
+  NEW
+  CONFIRMED
+  CANCELLED
+}
+
+enum TokenKind {
+  INVITE
+  PASSWORD_RESET
+}
+
+model User {
+  id             String     @id @default(cuid())
+  email          String     @unique
+  passwordHash   String?
+  role           Role
+  firstName      String
+  lastName       String
+  middleName     String?
+  phone          String?
+  birthDate      DateTime?  @db.Date
+  city           String?
+  status         UserStatus @default(PENDING)
+  /// Увеличивается при отзыве сессий, смене пароля и роли: старые JWT перестают работать
+  sessionVersion Int        @default(0)
+  notifyEmail    Boolean    @default(true)
+  createdAt      DateTime   @default(now())
+  deletedAt      DateTime?
+
+  athleteProfile    AthleteProfile?
+  coachProfile      CoachProfile?      @relation("CoachUser")
+  verifiedCoaches   CoachProfile[]     @relation("CoachVerifier")
+  athletes          AthleteProfile[]   @relation("AthleteCoach")
+  parentLinks       ParentLink[]       @relation("ParentLinks")
+  childLinks        ParentLink[]       @relation("ChildLinks")
+  eventCoaches      EventCoach[]
+  applications      Application[]      @relation("ApplicationAthlete")
+  submitted         Application[]      @relation("ApplicationSubmitter")
+  bookings          Booking[]
+  attendanceMarks   Attendance[]
+  metrics           Metric[]           @relation("MetricAthlete")
+  authoredMetrics   Metric[]           @relation("MetricAuthor")
+  techniques        AthleteTechnique[] @relation("TechniqueAthlete")
+  authoredTechnique AthleteTechnique[] @relation("TechniqueAuthor")
+  notes             CoachNote[]        @relation("NoteAthlete")
+  authoredNotes     CoachNote[]        @relation("NoteAuthor")
+  achievements      UserAchievement[]
+  avatarItems       UserAvatarItem[]
+  avatarConfig      AvatarConfig?
+  xpTransactions    XpTransaction[]
+  announcements     Announcement[]
+  preorders         Preorder[]
+  auditLogs         AuditLog[]
+  tokens            AuthToken[]
+
+  @@index([role, status, deletedAt])
+  @@index([lastName, firstName])
+}
+
+model AthleteProfile {
+  userId                String          @id
+  user                  User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  gender                Gender
+  ageGroup              AgeGroupCode?
+  weightKg              Decimal?        @db.Decimal(5, 2)
+  weightCategoryId      String?
+  weightCategory        WeightCategory? @relation(fields: [weightCategoryId], references: [id])
+  rank                  Rank            @default(NONE)
+  experienceYears       Int             @default(0)
+  club                  String?
+  emergencyContactName  String?
+  emergencyContactPhone String?
+  /// Кто и когда подтвердил согласие родителя
+  parentConsentAt       DateTime?
+  parentConsentName     String?
+  coachId               String?
+  coach                 User?           @relation("AthleteCoach", fields: [coachId], references: [id])
+  xp                    Int             @default(0)
+  level                 Int             @default(1)
+  streakDays            Int             @default(0)
+  bestStreakDays        Int             @default(0)
+  lastActivityAt        DateTime?
+  onboardedAt           DateTime?
+  avatarConfigId        String?         @unique
+  avatarConfig          AvatarConfig?   @relation(fields: [avatarConfigId], references: [id])
+
+  @@index([coachId])
+}
+
+model ParentLink {
+  id        String     @id @default(cuid())
+  parentId  String
+  athleteId String
+  status    LinkStatus @default(PENDING)
+  createdAt DateTime   @default(now())
+  parent    User       @relation("ParentLinks", fields: [parentId], references: [id], onDelete: Cascade)
+  athlete   User       @relation("ChildLinks", fields: [athleteId], references: [id], onDelete: Cascade)
+
+  @@unique([parentId, athleteId])
+  @@index([athleteId])
+}
+
+model CoachProfile {
+  userId       String   @id
+  user         User     @relation("CoachUser", fields: [userId], references: [id], onDelete: Cascade)
+  bio          String
+  disciplines  String[]
+  cities       String[]
+  verified     Boolean  @default(false)
+  verifiedById String?
+  verifiedBy   User?    @relation("CoachVerifier", fields: [verifiedById], references: [id])
+}
+
+model AgeGroup {
+  id         String           @id @default(cuid())
+  code       AgeGroupCode     @unique
+  minAge     Int
+  maxAge     Int
+  categories WeightCategory[]
+  events     Event[]
+}
+
+model WeightCategory {
+  id         String           @id @default(cuid())
+  gender     Gender
+  ageGroupId String
+  ageGroup   AgeGroup         @relation(fields: [ageGroupId], references: [id])
+  label      String
+  minKg      Decimal          @db.Decimal(5, 2)
+  /// null у абсолютной верхней категории (+55 и т. п.)
+  maxKg      Decimal?         @db.Decimal(5, 2)
+  athletes   AthleteProfile[]
+
+  @@unique([gender, ageGroupId, label])
+}
+
+model Event {
+  id            String             @id @default(cuid())
+  slug          String             @unique
+  type          EventType
+  title         String
+  city          String
+  address       String
+  lat           Float?
+  lng           Float?
+  startDate     DateTime           @db.Date
+  endDate       DateTime           @db.Date
+  /// Взнос Arena One, рубли
+  price         Int
+  /// Проживание, которое участник платит отелю напрямую. null: всё входит во взнос
+  lodgingPrice  Int?
+  capacity      Int
+  level         String
+  ageGroupId    String?
+  ageGroup      AgeGroup?          @relation(fields: [ageGroupId], references: [id])
+  gender        EventGender        @default(ANY)
+  description   String
+  included      String[]
+  coverImage    String
+  published     Boolean            @default(false)
+  createdAt     DateTime           @default(now())
+  updatedAt     DateTime           @updatedAt
+  deletedAt     DateTime?
+  program       EventProgramItem[]
+  coaches       EventCoach[]
+  applications  Application[]
+  bookings      Booking[]
+  announcements Announcement[]
+
+  @@index([published, deletedAt, startDate])
+  @@index([city])
+}
+
+model EventProgramItem {
+  id          String      @id @default(cuid())
+  eventId     String
+  event       Event       @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  dayNumber   Int
+  timeStart   String
+  timeEnd     String
+  title       String
+  description String?
+  kind        ProgramKind
+
+  @@index([eventId, dayNumber, timeStart])
+}
+
+model EventCoach {
+  eventId String
+  coachId String
+  role    String
+  event   Event  @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  coach   User   @relation(fields: [coachId], references: [id], onDelete: Cascade)
+
+  @@id([eventId, coachId])
+  @@index([coachId])
+}
+
+model Application {
+  id             String            @id @default(cuid())
+  eventId        String
+  event          Event             @relation(fields: [eventId], references: [id])
+  athleteId      String?
+  athlete        User?             @relation("ApplicationAthlete", fields: [athleteId], references: [id])
+  formPayload    Json
+  /// То, что распознал агент: поля, уверенность, пропуски
+  extracted      Json?
+  /// Поля после правок админа. Исходная форма не меняется
+  reviewed       Json?
+  status         ApplicationStatus @default(NEW)
+  statusReasons  String[]
+  normalizedHash String            @unique
+  submittedById  String?
+  submittedBy    User?             @relation("ApplicationSubmitter", fields: [submittedById], references: [id])
+  createdAt      DateTime          @default(now())
+  decidedAt      DateTime?
+  booking        Booking?
+  runs           AgentRun[]
+
+  @@index([status, createdAt])
+  @@index([eventId, status])
+  @@index([athleteId])
+}
+
+model Booking {
+  id                  String        @id @default(cuid())
+  eventId             String
+  athleteId           String
+  status              BookingStatus
+  sourceApplicationId String?       @unique
+  createdAt           DateTime      @default(now())
+  event               Event         @relation(fields: [eventId], references: [id])
+  athlete             User          @relation(fields: [athleteId], references: [id])
+  sourceApplication   Application?  @relation(fields: [sourceApplicationId], references: [id])
+  attendance          Attendance[]
+
+  @@unique([eventId, athleteId])
+  @@index([athleteId, status])
+}
+
+model Attendance {
+  id        String   @id @default(cuid())
+  bookingId String
+  date      DateTime @db.Date
+  present   Boolean
+  authorId  String
+  updatedAt DateTime @updatedAt
+  booking   Booking  @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  author    User     @relation(fields: [authorId], references: [id])
+
+  @@unique([bookingId, date])
+}
+
+/// Только вставка. Исправление: новая запись с correctsId
+model Metric {
+  id          String     @id @default(cuid())
+  athleteId   String
+  type        MetricType
+  value       Decimal    @db.Decimal(8, 2)
+  unit        String
+  recordedAt  DateTime   @default(now())
+  authorId    String
+  note        String?
+  correctsId  String?    @unique
+  corrects    Metric?    @relation("MetricCorrection", fields: [correctsId], references: [id])
+  correctedBy Metric?    @relation("MetricCorrection")
+  athlete     User       @relation("MetricAthlete", fields: [athleteId], references: [id])
+  author      User       @relation("MetricAuthor", fields: [authorId], references: [id])
+
+  @@index([athleteId, type, recordedAt])
+}
+
+model TechniqueTag {
+  id    String             @id @default(cuid())
+  code  String             @unique
+  name  String
+  group String
+  marks AthleteTechnique[]
+}
+
+model AthleteTechnique {
+  athleteId String
+  tagId     String
+  level     Int
+  authorId  String
+  updatedAt DateTime     @updatedAt
+  athlete   User         @relation("TechniqueAthlete", fields: [athleteId], references: [id])
+  tag       TechniqueTag @relation(fields: [tagId], references: [id])
+  author    User         @relation("TechniqueAuthor", fields: [authorId], references: [id])
+
+  @@id([athleteId, tagId])
+}
+
+model CoachNote {
+  id        String   @id @default(cuid())
+  athleteId String
+  authorId  String
+  body      String
+  createdAt DateTime @default(now())
+  athlete   User     @relation("NoteAthlete", fields: [athleteId], references: [id])
+  author    User     @relation("NoteAuthor", fields: [authorId], references: [id])
+
+  @@index([athleteId, createdAt])
+}
+
+model Achievement {
+  id          String            @id @default(cuid())
+  code        String            @unique
+  title       String
+  description String
+  icon        String
+  rarity      Rarity
+  xpReward    Int
+  /// Массив условий { type, value }; пустой: выдаёт тренер вручную
+  unlockRule  Json
+  users       UserAchievement[]
+}
+
+model UserAchievement {
+  userId        String
+  achievementId String
+  unlockedAt    DateTime    @default(now())
+  awardedById   String?
+  user          User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  achievement   Achievement @relation(fields: [achievementId], references: [id])
+
+  @@id([userId, achievementId])
+}
+
+model AvatarItem {
+  id         String           @id @default(cuid())
+  code       String           @unique
+  slot       AvatarSlot
+  name       String
+  rarity     Rarity
+  unlockRule Json
+  asset      String
+  z          Int
+  glow       Float            @default(0)
+  alt        String
+  users      UserAvatarItem[]
+  asBackdrop AvatarConfig[]   @relation("Backdrop")
+  asAura     AvatarConfig[]   @relation("Aura")
+  asChassis  AvatarConfig[]   @relation("Chassis")
+  asTissue   AvatarConfig[]   @relation("Tissue")
+  asGi       AvatarConfig[]   @relation("Gi")
+  asExo      AvatarConfig[]   @relation("Exo")
+  asBelt     AvatarConfig[]   @relation("Belt")
+  asOcular   AvatarConfig[]   @relation("Ocular")
+
+  @@index([slot])
+}
+
+model UserAvatarItem {
+  userId     String
+  itemId     String
+  unlockedAt DateTime   @default(now())
+  user       User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  item       AvatarItem @relation(fields: [itemId], references: [id])
+
+  @@id([userId, itemId])
+}
+
+model AvatarConfig {
+  id         String          @id @default(cuid())
+  userId     String          @unique
+  user       User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  backdropId String
+  auraId     String
+  chassisId  String
+  tissueId   String
+  giId       String
+  exoId      String
+  beltId     String
+  ocularId   String
+  updatedAt  DateTime        @updatedAt
+  backdrop   AvatarItem      @relation("Backdrop", fields: [backdropId], references: [id])
+  aura       AvatarItem      @relation("Aura", fields: [auraId], references: [id])
+  chassis    AvatarItem      @relation("Chassis", fields: [chassisId], references: [id])
+  tissue     AvatarItem      @relation("Tissue", fields: [tissueId], references: [id])
+  gi         AvatarItem      @relation("Gi", fields: [giId], references: [id])
+  exo        AvatarItem      @relation("Exo", fields: [exoId], references: [id])
+  belt       AvatarItem      @relation("Belt", fields: [beltId], references: [id])
+  ocular     AvatarItem      @relation("Ocular", fields: [ocularId], references: [id])
+  profile    AthleteProfile?
+}
+
+/// Только вставка, никогда не UPDATE (триггер в миграции)
+model XpTransaction {
+  id        String   @id @default(cuid())
+  userId    String
+  amount    Int
+  reason    XpReason
+  refType   String
+  refId     String
+  /// Сбор, внутри которого начислено: основа лидерборда
+  eventId   String?
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, reason, refId])
+  @@index([eventId, userId])
+  @@index([userId, createdAt])
+}
+
+model AgentRun {
+  id            String         @id @default(cuid())
+  applicationId String?
+  application   Application?   @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  /// APPLICATION | ATHLETE_SUMMARY | EVENT_DRAFT
+  purpose       String         @default("APPLICATION")
+  state         AgentRunState
+  model         String
+  tokensIn      Int            @default(0)
+  tokensOut     Int            @default(0)
+  costUsd       Decimal        @default(0) @db.Decimal(10, 6)
+  startedAt     DateTime       @default(now())
+  finishedAt    DateTime?
+  decision      AgentDecision?
+  confidence    Float?
+  reasons       String[]
+  events        AgentEvent[]
+
+  @@index([applicationId])
+  @@index([startedAt])
+}
+
+model AgentEvent {
+  id         String   @id @default(cuid())
+  runId      String
+  run        AgentRun @relation(fields: [runId], references: [id], onDelete: Cascade)
+  step       String
+  payload    Json?
+  error      String?
+  durationMs Int
+  createdAt  DateTime @default(now())
+
+  @@index([runId])
+}
+
+/// Единственная строка настроек агента, меняется в /admin/agent
+model AgentSetting {
+  id              Int     @id @default(1)
+  reviewThreshold Float
+  dryRun          Boolean @default(false)
+}
+
+model Announcement {
+  id        String   @id @default(cuid())
+  eventId   String
+  authorId  String
+  body      String
+  createdAt DateTime @default(now())
+  event     Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  author    User     @relation(fields: [authorId], references: [id])
+
+  @@index([eventId, createdAt])
+}
+
+model MerchProduct {
+  id          String         @id @default(cuid())
+  slug        String         @unique
+  title       String
+  description String
+  price       Int
+  image       String
+  published   Boolean        @default(true)
+  sort        Int            @default(0)
+  variants    MerchVariant[]
+}
+
+model MerchVariant {
+  id        String       @id @default(cuid())
+  productId String
+  size      String
+  sort      Int          @default(0)
+  product   MerchProduct @relation(fields: [productId], references: [id], onDelete: Cascade)
+  preorders Preorder[]
+
+  @@unique([productId, size])
+}
+
+model Preorder {
+  id        String         @id @default(cuid())
+  userId    String
+  variantId String
+  quantity  Int            @default(1)
+  status    PreorderStatus @default(NEW)
+  createdAt DateTime       @default(now())
+  user      User           @relation(fields: [userId], references: [id])
+  variant   MerchVariant   @relation(fields: [variantId], references: [id])
+
+  @@index([status, createdAt])
+  @@index([userId])
+}
+
+model StaticPage {
+  slug      String   @id
+  title     String
+  blocks    Json
+  updatedAt DateTime @updatedAt
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  /// null: действие агента или гостя, см. actorRole
+  actorId   String?
+  actor     User?    @relation(fields: [actorId], references: [id])
+  actorRole String
+  action    String
+  entity    String
+  entityId  String
+  diff      Json
+  createdAt DateTime @default(now())
+
+  @@index([entity, entityId])
+  @@index([createdAt])
+}
+
+/// Одноразовые токены: хранится только хеш
+model AuthToken {
+  id        String    @id @default(cuid())
+  kind      TokenKind
+  tokenHash String    @unique
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId, kind])
+}
