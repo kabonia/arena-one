@@ -1,0 +1,53 @@
+import type { Role } from "@/tests/e2e/support/test";
+
+const ALL: Role[] = ["athlete", "parent", "coach", "admin"];
+const COACH: Role[] = ["coach", "admin"];
+const ADMIN: Role[] = ["admin"];
+
+/** Все страницы: адрес для проверки и роли, которым она открыта по матрице ТЗ. Без ролей страница публичная. */
+export const PAGES: Record<string, { url: string; open?: Role[] }> = {
+  "/": { url: "/" },
+  "/about": { url: "/about" },
+  "/goals": { url: "/goals" },
+  "/events": { url: "/events" },
+  "/events/[slug]": { url: "/events/letniy-sbor-krasnaya-polyana" },
+  "/apply/[eventId]": { url: "/apply/seed-event-6" },
+  "/merch": { url: "/merch" },
+  "/merch/[slug]": { url: "/merch/polotence" },
+  "/login": { url: "/login" },
+  "/register": { url: "/register" },
+  "/forgot": { url: "/forgot" },
+  "/invite/[token]": { url: "/invite/net-takogo" },
+  "/reset/[token]": { url: "/reset/net-takogo" },
+  "/offline": { url: "/offline" },
+  "/no-access": { url: "/no-access" },
+  "/onboarding": { url: "/onboarding", open: ["newCoach"] },
+  "/profile": { url: "/profile", open: ALL },
+  "/cabinet": { url: "/cabinet", open: ["athlete"] },
+  "/cabinet/progress": { url: "/cabinet/progress", open: ["athlete"] },
+  "/cabinet/achievements": { url: "/cabinet/achievements", open: ["athlete"] },
+  "/cabinet/leaderboard": { url: "/cabinet/leaderboard", open: ["athlete"] },
+  "/cabinet/avatar": { url: "/cabinet/avatar", open: ["athlete"] },
+  "/parent": { url: "/parent", open: ["parent"] },
+  "/pay/[bookingId]": { url: "/pay/seed-booking-seed-event-2-01", open: ["athlete", "parent"] },
+  "/coach": { url: "/coach", open: COACH },
+  "/coach/events": { url: "/coach/events", open: COACH },
+  "/coach/events/[id]": { url: "/coach/events/seed-event-2", open: COACH },
+  "/coach/athlete/[id]": { url: "/coach/athlete/seed-athlete-01", open: COACH },
+  "/admin": { url: "/admin", open: ADMIN },
+  "/admin/more": { url: "/admin/more", open: ADMIN },
+  "/admin/events/new": { url: "/admin/events/new", open: ADMIN },
+  "/admin/events/[id]": { url: "/admin/events/seed-event-2", open: ADMIN },
+  "/admin/events/confirm": { url: "/admin/events/confirm?op=unpublish&ids=seed-event-4", open: ADMIN },
+  "/admin/review": { url: "/admin/review", open: ADMIN },
+  "/admin/review/[id]": { url: "/admin/review/seed-app-02", open: ADMIN },
+  "/admin/users": { url: "/admin/users", open: ADMIN },
+  "/admin/users/[id]": { url: "/admin/users/seed-athlete-01", open: ADMIN },
+  "/admin/users/confirm": { url: "/admin/users/confirm?op=block&ids=seed-athlete-09", open: ADMIN },
+  "/admin/merch": { url: "/admin/merch", open: ADMIN },
+  "/admin/merch/confirm": { url: "/admin/merch/confirm", open: ADMIN },
+  "/admin/agent": { url: "/admin/agent", open: ADMIN },
+  "/admin/content": { url: "/admin/content", open: ADMIN },
+  "/admin/content/[slug]": { url: "/admin/content/about", open: ADMIN },
+  "/admin/categories": { url: "/admin/categories", open: ADMIN },
+};

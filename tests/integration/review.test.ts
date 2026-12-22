@@ -7,7 +7,8 @@ import { isoDay } from "@/lib/dates";
 import { db } from "@/lib/db";
 import { mailsTo } from "@/tests/support/context";
 import { birthFor } from "@/tests/support/birth";
-import { actorOf, book, form, makeApplication, makeAthlete, makeCoach, makeEvent, makeUser } from "@/tests/support/factory";
+import { actorOf, book, makeApplication, makeAthlete, makeCoach, makeEvent, makeUser } from "@/tests/support/factory";
+import { form } from "@/tests/support/form";
 import { unique } from "@/tests/support/unique";
 
 type Payload = ReturnType<typeof form>;

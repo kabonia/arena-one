@@ -4,7 +4,8 @@ import { getQueue } from "@/lib/agent/queue";
 import { LIMITS } from "@/lib/auth/rate-limit";
 import { db } from "@/lib/db";
 import { context, loginAs } from "@/tests/support/context";
-import { form, makeAthlete, makeEvent } from "@/tests/support/factory";
+import { makeAthlete, makeEvent } from "@/tests/support/factory";
+import { form } from "@/tests/support/form";
 
 const post = (body: unknown, headers: Record<string, string> = { origin: "http://localhost:3000" }) =>
   POST(new Request("http://localhost:3000/api/applications", { method: "POST", headers, body: typeof body === "string" ? body : JSON.stringify(body) }));

@@ -1,10 +1,11 @@
 import type { AgeGroupCode, EventGender, EventType, Gender, Prisma, Role, User } from "@prisma/client";
 import type { Actor } from "@/lib/auth/guards";
-import { addDays, isoDay, today } from "@/lib/dates";
+import { addDays, today } from "@/lib/dates";
 import { db } from "@/lib/db";
 import { saveLoadout, syncProgress } from "@/lib/gamification/progress";
 import { generateProgram } from "@/lib/judo/program";
 import { birthFor } from "@/tests/support/birth";
+import { form } from "@/tests/support/form";
 import { unique, uniquePhone } from "@/tests/support/unique";
 
 export const makeUser = (role: Role, data: Partial<Prisma.UserUncheckedCreateInput> = {}) =>
@@ -45,15 +46,6 @@ export async function makeEvent({ type = "CAMP", inDays = 60, days = 10, capacit
 
 export const book = (eventId: string, athleteId: string, status: "CONFIRMED" | "WAITLIST" | "CANCELLED" | "COMPLETED" = "CONFIRMED") => db.booking.create({ data: { eventId, athleteId, status } });
 
-/** Заполненная форма, которую агент подтверждает сам. */
-export function form(over: Record<string, unknown> = {}) {
-  const key = unique();
-  return {
-    submitterRole: "PARENT", submitterName: "Анна Борцова", submitterPhone: uniquePhone(), submitterEmail: `parent-${key}@example.test`,
-    lastName: "Борцов", firstName: "Артём", birthDate: isoDay(birthFor(15)), gender: "MALE", city: "Сочи", athleteEmail: `athlete-${key}@example.test`, weightKg: 64, weightCategory: "-66", rank: "II", experienceYears: 5, club: "СШОР по дзюдо",
-    emergencyContactName: "Борцов Сергей", emergencyContactPhone: uniquePhone(), consentParent: true, consentData: true, ...over,
-  };
-}
 export const makeApplication = (eventId: string, over: Record<string, unknown> = {}, submittedById: string | null = null) =>
   db.application.create({ data: { eventId, formPayload: form(over) as Prisma.InputJsonObject, normalizedHash: unique(), submittedById } });
 

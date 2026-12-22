@@ -7,7 +7,8 @@ import { addDays, isoDay } from "@/lib/dates";
 import { db } from "@/lib/db";
 import { context, mailsTo } from "@/tests/support/context";
 import { birthFor } from "@/tests/support/birth";
-import { book, form, makeApplication, makeAthlete, makeCoach, makeEvent, makeParent, makeUser } from "@/tests/support/factory";
+import { book, makeApplication, makeAthlete, makeCoach, makeEvent, makeParent, makeUser } from "@/tests/support/factory";
+import { form } from "@/tests/support/form";
 import { unique } from "@/tests/support/unique";
 
 const FAST = { step: { backoffMs: 1, timeoutMs: 5000 } };
