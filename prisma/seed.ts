@@ -172,16 +172,16 @@ async function seedLoadouts() {
 async function seedApplications() {
   if (await db.application.findUnique({ where: { id: "seed-app-01" } })) return;
   const statuses = ["NEEDS_REVIEW", "NEEDS_REVIEW", "NEEDS_REVIEW", "AUTO_CONFIRMED", "AUTO_CONFIRMED", "CONFIRMED", "AUTO_WAITLIST", "REJECTED", "NEW", "NEEDS_REVIEW"] as const;
-  const people = [["Кравцов", "Илья", "MALE", 14, 57], ["Агаева", "Амина", "FEMALE", 15, 50], ["Шубин", "Роман", "MALE", 12, 47], ["Орлов", "Тимур", "MALE", 16, 71], ["Лебедев", "Арсен", "MALE", 11, 33], ["Мельник", "Глеб", "MALE", 12, 41], ["Дорохов", "Степан", "MALE", 16, 84], ["Лазарев", "Кирилл", "MALE", 19, 78], ["Ильина", "Полина", "FEMALE", 13, 46], ["Сергеев", "Максим", "MALE", 17, 68]] as const;
+  const people = [["Кравцов", "Илья", "MALE", 14, 57], ["Агаева", "Амина", "FEMALE", 15, 50], ["Шубин", "Роман", "MALE", 13, 47], ["Орлов", "Тимур", "MALE", 16, 71], ["Лебедев", "Арсен", "MALE", 13, 39], ["Мельник", "Глеб", "MALE", 13, 41], ["Дорохов", "Степан", "MALE", 16, 84], ["Лазарев", "Кирилл", "MALE", 19, 78], ["Ильина", "Полина", "FEMALE", 13, 46], ["Сергеев", "Максим", "MALE", 17, 68]] as const;
   const reasons: Record<number, string[]> = {
     0: ["Вес 57 кг не подходит к категории -50: разница больше 3 кг"], 1: ["Разряд не указан, агент распознал его из комментария с уверенностью 0,62"], 2: ["Email уже есть в системе, заявку подал незнакомый человек"],
-    7: ["Возраст 19 лет на дату старта: принимаем с 11 до 17"], 9: ["В комментарии вопрос организаторам, нужен ответ человека"],
+    7: ["Возраст 19 лет на дату старта: принимаем 13–18 лет"], 9: ["В комментарии вопрос организаторам, нужен ответ человека"],
   };
   for (const [i, [lastName, firstName, gender, age, weightKg]] of people.entries()) {
     const id = `seed-app-${pad(i + 1)}`;
     const status = statuses[i]!;
     const birth = new Date(Date.UTC(T.getUTCFullYear() - age, T.getUTCMonth() - 5, 10));
-    const group = age <= 12 ? "U13" : age <= 14 ? "U15" : "U18";
+    const group = age <= 14 ? "U15" : age <= 17 ? "U18" : "U21";
     const payload = {
       submitterRole: "PARENT", submitterName: `${lastName} Анна`.replace("ов Анна", "ова Анна"), submitterPhone: `+7900000040${i}`, submitterEmail: `family${i + 1}@example.com`, lastName, firstName, birthDate: isoDay(birth), gender, city: "Сочи",
       athleteEmail: [3, 4, 5].includes(i) ? (i === 3 ? "athlete@arena-one.local" : `athlete${i - 2}@arena-one.local`) : i === 2 ? "athlete6@arena-one.local" : `young${i + 1}@example.com`,

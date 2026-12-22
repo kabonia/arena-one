@@ -4,9 +4,9 @@ type Table = Record<AgeGroupCode, Record<Gender, number[]>>;
 
 /** Верхние границы категорий. Последняя дублируется абсолютной «+N». */
 export const WEIGHT_LIMITS: Table = {
-  U13: { MALE: [30, 34, 38, 42, 46, 50, 55], FEMALE: [28, 32, 36, 40, 44, 48, 52] },
   U15: { MALE: [38, 42, 46, 50, 55, 60, 66], FEMALE: [36, 40, 44, 48, 52, 57, 63] },
   U18: { MALE: [55, 60, 66, 73, 81, 90], FEMALE: [40, 44, 48, 52, 57, 63, 70] },
+  U21: { MALE: [60, 66, 73, 81, 90, 100], FEMALE: [48, 52, 57, 63, 70, 78] },
 };
 
 export type Category = { label: string; minKg: number; maxKg: number | null };

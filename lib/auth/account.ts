@@ -9,7 +9,7 @@ import { today, dateOnly } from "@/lib/dates";
 import { db } from "@/lib/db";
 import { saveLoadout, syncProgress } from "@/lib/gamification/progress";
 import { DEFAULT_LOADOUT, loadoutSchema } from "@/lib/avatar/catalog";
-import { ageGroupOn } from "@/lib/judo/age-groups";
+import { AGE_RANGE_TEXT, ageGroupOn } from "@/lib/judo/age-groups";
 import { resolveCategoryId } from "@/lib/judo/category-store";
 import { RANKS } from "@/lib/judo/ranks";
 import { inviteMail, resetMail } from "@/lib/mail/templates";
@@ -82,15 +82,15 @@ export const athleteOnboardingSchema = z.object({
   city: z.string({ error: "Укажи город" }).trim().min(1, "Укажи город").max(60),
   emergencyContactName: name("Кому звонить?"),
   emergencyContactPhone: phone,
-  parentConsentName: name("Имя родителя, который согласен"),
-  consent: z.union([z.literal("on"), z.literal(true)], { error: "Без согласия родителя кабинет не открыть" }),
+  parentConsentName: name("Имя и фамилия того, кто согласен"),
+  consent: z.union([z.literal("on"), z.literal(true)], { error: "Без согласия кабинет не открыть" }),
   starter: z.enum(Object.keys(STARTERS) as [keyof typeof STARTERS], { error: "Выбери образ" }),
 });
 
 export async function onboardAthlete(actor: Actor, input: z.output<typeof athleteOnboardingSchema>): Promise<Result<null>> {
   const birthDate = dateOnly(input.birthDate);
   const group = ageGroupOn(birthDate, today());
-  if (!group) return fail("VALIDATION", "Проверьте поля формы", { birthDate: "Кабинет открыт для спортсменов 11–17 лет" });
+  if (!group) return fail("VALIDATION", "Проверьте поля формы", { birthDate: `Кабинет открыт для спортсменов ${AGE_RANGE_TEXT}` });
   const { gender, weightKg, rank, experienceYears, club, city, emergencyContactName, emergencyContactPhone, parentConsentName, starter } = input;
   const profile = {
     gender, weightKg, rank, experienceYears, club, emergencyContactName, emergencyContactPhone, parentConsentName, parentConsentAt: new Date(), onboardedAt: new Date(), ageGroup: group,

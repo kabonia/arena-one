@@ -8,7 +8,7 @@ import { audit, diffOf } from "@/lib/audit";
 import type { Actor } from "@/lib/auth/guards";
 import { ageOn, dateOnly } from "@/lib/dates";
 import { db } from "@/lib/db";
-import { ageGroupOn } from "@/lib/judo/age-groups";
+import { AGE_RANGE_TEXT, ageGroupOn } from "@/lib/judo/age-groups";
 import { RANKS } from "@/lib/judo/ranks";
 import { fail, ok, type Result } from "@/lib/result";
 
@@ -32,7 +32,7 @@ export async function decideByAdmin(actor: Actor, id: string, input: z.output<ty
   const fixed = { ...edits, lastName: titleCase(edits.lastName), firstName: titleCase(edits.firstName), middleName: edits.middleName ? titleCase(edits.middleName) : null, ageGroup: ageGroupOn(birth, app.event.startDate), age: ageOn(birth, app.event.startDate) };
   const normalized: Normalized = { ...before, ...fixed };
   if (outcome !== "REJECT") {
-    if (!normalized.ageGroup) return fail("VALIDATION", "Проверьте поля формы", { birthDate: `На дату старта ${normalized.age}, принимаем с 11 до 17 лет` });
+    if (!normalized.ageGroup) return fail("VALIDATION", "Проверьте поля формы", { birthDate: `На дату старта ${normalized.age}, принимаем ${AGE_RANGE_TEXT}` });
     if (!normalized.consentParent || !normalized.consentData) return fail("VALIDATION", "В заявке нет согласий, принять её нельзя");
     const owner = await db.user.findUnique({ where: { email: normalized.athleteEmail! } });
     if (owner && owner.role !== "ATHLETE") return fail("VALIDATION", "Проверьте поля формы", { athleteEmail: "Этот email занят другой ролью" });

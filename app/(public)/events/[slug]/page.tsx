@@ -12,7 +12,7 @@ import { today } from "@/lib/dates";
 import { getEventBySlug } from "@/lib/events/queries";
 import { APPLY_LABELS, EVENT_GENDER_LABELS, EVENT_TYPE_LABELS } from "@/lib/events/schema";
 import { formatDateRange, formatMoney, formatWeekday } from "@/lib/format";
-import { AGE_GROUPS } from "@/lib/judo/age-groups";
+import { AGE_GROUP_CODES, AGE_GROUPS, AGE_RANGE_TEXT } from "@/lib/judo/age-groups";
 
 export const revalidate = 60;
 export const generateStaticParams = () => [];
@@ -30,7 +30,7 @@ export default async function EventPage({ params }: Props) {
   const open = start > today();
   const facts = [
     ["Даты", `${formatDateRange(start, new Date(event.endDate))}, старт: ${formatWeekday(start)}`], ["Место", `${event.city}. ${event.address}`],
-    ["Возраст", event.group ? AGE_GROUPS[event.group].label : "11–17 лет, группы U13, U15, U18"], ["Участники", EVENT_GENDER_LABELS[event.gender]], ["Уровень", event.level],
+    ["Возраст", event.group ? AGE_GROUPS[event.group].label : `${AGE_RANGE_TEXT}, группы ${AGE_GROUP_CODES.join(", ")}`], ["Участники", EVENT_GENDER_LABELS[event.gender]], ["Уровень", event.level],
   ];
   return (
     <>

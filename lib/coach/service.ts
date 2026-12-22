@@ -159,7 +159,7 @@ export async function eventRoster(eventId: string) {
   });
 }
 
-export const athleteFilterSchema = z.object({ q: searchField, group: z.enum(["U13", "U15", "U18"]).optional().catch(undefined), page: pageField });
+export const athleteFilterSchema = z.object({ q: searchField, group: z.enum(["U15", "U18", "U21"]).optional().catch(undefined), page: pageField });
 export async function coachAthletes(actor: Actor, f: z.output<typeof athleteFilterSchema>) {
   const base = actor.role === "ADMIN" ? { role: "ATHLETE" as const, deletedAt: null } : assignedTo(actor.id);
   const where = { AND: [base, ...(f.q ? [{ OR: [{ lastName: { contains: f.q, mode: "insensitive" as const } }, { firstName: { contains: f.q, mode: "insensitive" as const } }] }] : []), ...(f.group ? [{ athleteProfile: { ageGroup: f.group } }] : [])] };

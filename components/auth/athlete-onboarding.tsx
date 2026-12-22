@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { CheckField, ErrorSummary, FieldError, InputField, SelectField } from "@/components/ui/field";
 import { Progress } from "@/components/ui/progress";
 import type { AppError } from "@/lib/result";
+import { AGE_RANGE_TEXT, isAdultToday } from "@/lib/judo/age-groups";
 import { RANK_LABELS } from "@/lib/judo/ranks";
 
 const STEPS = [
@@ -17,6 +18,7 @@ const STEPS = [
 
 export function AthleteOnboarding({ starters }: { starters: { code: string; name: string; svg: string }[] }) {
   const [step, setStep] = useState(0);
+  const [adult, setAdult] = useState(false);
   const [error, setError] = useState<AppError | null>(null);
   const [pending, start] = useTransition();
   const form = useRef<HTMLFormElement>(null);
@@ -55,7 +57,7 @@ export function AthleteOnboarding({ starters }: { starters: { code: string; name
       </div>
       {error && <div className="mb-5"><ErrorSummary message={error.message} fields={error.fields} /></div>}
       <div hidden={step !== 0} className="space-y-5">
-        <InputField id="birthDate" name="birthDate" type="date" label="Дата рождения" hint="Кабинет открыт для 11–17 лет" error={err("birthDate")} />
+        <InputField id="birthDate" name="birthDate" type="date" label="Дата рождения" hint={`Кабинет открыт для ${AGE_RANGE_TEXT}`} error={err("birthDate")} onChange={(e) => setAdult(isAdultToday(e.target.value))} />
         <SelectField id="gender" name="gender" label="Пол" placeholder="Выбери" options={[{ value: "MALE", label: "Мужской" }, { value: "FEMALE", label: "Женский" }]} error={err("gender")} />
         <InputField id="city" name="city" label="Город" error={err("city")} />
       </div>
@@ -68,8 +70,8 @@ export function AthleteOnboarding({ starters }: { starters: { code: string; name
       <div hidden={step !== 2} className="space-y-5">
         <InputField id="emergencyContactName" name="emergencyContactName" label="Кому звонить в экстренном случае" error={err("emergencyContactName")} />
         <InputField id="emergencyContactPhone" name="emergencyContactPhone" type="tel" inputMode="tel" label="Телефон" error={err("emergencyContactPhone")} />
-        <InputField id="parentConsentName" name="parentConsentName" label="Имя и фамилия родителя" hint="Кто согласен, что ты пользуешься кабинетом" error={err("parentConsentName")} />
-        <CheckField id="consent" name="consent" label="Родитель согласен на обработку моих данных" error={err("consent")} />
+        <InputField id="parentConsentName" name="parentConsentName" label={adult ? "Твои имя и фамилия" : "Имя и фамилия родителя"} hint={adult ? "Тебе уже 18, согласие даёшь сам" : "Кто согласен, что ты пользуешься кабинетом"} error={err("parentConsentName")} />
+        <CheckField id="consent" name="consent" label={adult ? "Согласен на обработку моих данных" : "Родитель согласен на обработку моих данных"} error={err("consent")} />
       </div>
       <fieldset hidden={step !== 3} aria-describedby={err("starter") ? "starter-error" : undefined}>
         <legend className="mb-3 text-muted">Начни с этого, остальное откроешь на тренировках.</legend>

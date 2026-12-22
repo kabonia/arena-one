@@ -13,7 +13,7 @@ import { Notice } from "@/components/ui/status";
 import type { Prefill } from "@/lib/applications/prefill";
 import { applicationFormSchema, RANK_UNSURE, SUBMITTER_LABELS, type ApplicationInput, type ApplicationPayload } from "@/lib/applications/schema";
 import { dateOnly } from "@/lib/dates";
-import { AGE_GROUPS, ageGroupOn } from "@/lib/judo/age-groups";
+import { AGE_GROUPS, AGE_RANGE_TEXT, ageGroupOn, isAdultToday } from "@/lib/judo/age-groups";
 import { RANK_LABELS } from "@/lib/judo/ranks";
 import { categoriesFor, suggestCategory } from "@/lib/judo/weight";
 import type { AppError } from "@/lib/result";
@@ -40,6 +40,7 @@ export function ApplyForm({ event, prefills }: { event: { id: string; title: str
   useEffect(() => { startedAt.current = Date.now(); }, []);
 
   const [birthDate, gender, weight, role, rank] = useWatch({ control, name: ["birthDate", "gender", "weightKg", "submitterRole", "rank"] });
+  const adult = !!birthDate && isAdultToday(birthDate);
   const group = useMemo(() => (birthDate && !Number.isNaN(Date.parse(birthDate)) ? ageGroupOn(dateOnly(birthDate), new Date(event.startDate)) : undefined), [birthDate, event.startDate]);
   const categories = useMemo(() => (group && gender ? categoriesFor(group, gender) : []), [group, gender]);
   const kg = Number(String(weight ?? "").replace(",", "."));
@@ -106,7 +107,7 @@ export function ApplyForm({ event, prefills }: { event: { id: string; title: str
           <InputField {...reg("lastName")} label="Фамилия" autoComplete="off" />
           <InputField {...reg("firstName")} label="Имя" autoComplete="off" />
           <InputField {...reg("middleName")} label="Отчество" optional autoComplete="off" />
-          <InputField {...reg("birthDate")} label="Дата рождения" type="date" hint={group ? `Группа ${AGE_GROUPS[group].label}` : group === null ? "На дату старта должно быть от 11 до 17 лет" : undefined} />
+          <InputField {...reg("birthDate")} label="Дата рождения" type="date" hint={group ? `Группа ${AGE_GROUPS[group].label}` : group === null ? `На дату старта должно быть ${AGE_RANGE_TEXT}` : undefined} />
           <SelectField {...reg("gender")} label="Пол" placeholder="Выберите" options={[{ value: "MALE", label: "Мужской" }, { value: "FEMALE", label: "Женский" }]} />
           <InputField {...reg("city")} label="Город" autoComplete="address-level2" />
           <InputField {...reg("athleteEmail")} className="sm:col-span-2" label="Email спортсмена" type="email" inputMode="email" autoComplete="off" hint={role === "SELF" ? "Для входа в кабинет" : "Для входа в кабинет. Нужен отдельный адрес, не ваш"} />
@@ -123,7 +124,7 @@ export function ApplyForm({ event, prefills }: { event: { id: string; title: str
           <InputField {...reg("emergencyContactName")} label="Экстренный контакт" hint="Кому звонить, если что-то случилось" />
           <InputField {...reg("emergencyContactPhone")} label="Телефон контакта" type="tel" inputMode="tel" placeholder="+7 900 000-00-00" />
           <div className="space-y-2 sm:col-span-2">
-            <CheckField {...reg("consentParent")} label={role === "PARENT" ? "Я родитель или законный представитель и согласен на участие" : "Родитель или законный представитель согласен на участие"} />
+            <CheckField {...reg("consentParent")} label={adult ? "Спортсмену уже 18 лет, на участие согласен" : role === "PARENT" ? "Я родитель или законный представитель и согласен на участие" : "Родитель или законный представитель согласен на участие"} />
             <CheckField {...reg("consentData")} label="Согласен на обработку данных спортсмена для участия в мероприятии" />
           </div>
         </>}

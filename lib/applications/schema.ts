@@ -32,7 +32,7 @@ export const applicationSchema = z.object({
   emergencyContactName: name("Экстренный контакт"),
   emergencyContactPhone: phone,
   comment: z.string().trim().max(1000, "До 1000 символов").optional().transform((v) => v || undefined),
-  consentParent: consent("Без согласия родителя заявку не принять"),
+  consentParent: consent("Без согласия на участие заявку не принять"),
   consentData: consent("Нужно согласие на обработку данных"),
 });
 const separateEmails = (v: { submitterRole: string; submitterEmail: string; athleteEmail: string }) => v.submitterRole === "SELF" || v.submitterEmail.toLowerCase() !== v.athleteEmail.toLowerCase();

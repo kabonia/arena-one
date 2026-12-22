@@ -17,7 +17,7 @@ export const EVENTS: SeedEvent[] = [
   { slug: "zimniy-sbor-sochi", type: "CAMP", title: "Зимний сбор", city: "Сочи", address: "Зал дзюдо в центре Сочи, адрес уточняется", lat: 43.5855, lng: 39.7231, offset: -4, days: 10, price: 45000, capacity: 40, level: "Любой", ageGroup: null, gender: "ANY", cover: "/covers/tatami.webp", description: "Сбор уже идёт. Тачи-ваза и нэ-ваза через день, контроль прогресса и турнир в последний день." },
   { slug: "seminar-newaza-adler", type: "SEMINAR", title: "Семинар по нэ-ваза", city: "Адлер", address: "Спортивный комплекс в Адлере, адрес уточняется", lat: 43.4286, lng: 39.9239, offset: 32, days: 2, price: 6500, capacity: 30, level: "От 2 лет занятий", ageGroup: "U18", gender: "ANY", cover: "/covers/sea.webp", description: "Два дня партера: перевороты, удержания и выход на санкаку-дзимэ. Каждый приём разбираем и сразу закрепляем в рандори." },
   { slug: "vesenniy-kubok-sochi", type: "TOURNAMENT", title: "Весенний кубок", city: "Сочи", address: "Зал дзюдо в центре Сочи, адрес уточняется", lat: 43.5855, lng: 39.7231, offset: 88, days: 1, price: 2500, capacity: 96, level: "Любой", ageGroup: "U15", gender: "ANY", cover: "/covers/arena.webp", description: "Однодневный турнир для группы U15. Взвешивание утром, схватки по категориям, награждение вечером." },
-  { slug: "attestaciya-adler", type: "CERTIFICATION", title: "Аттестация на кю", city: "Адлер", address: "Спортивный комплекс в Адлере, адрес уточняется", lat: 43.4286, lng: 39.9239, offset: 116, days: 1, price: 3500, capacity: 24, level: "С 6 по 1 кю", ageGroup: "U13", gender: "ANY", cover: "/covers/belt.webp", description: "Сдай на следующий пояс: базовая техника, учи-коми, наге-коми и терминология. Перед аттестацией разминка и консультация." },
+  { slug: "attestaciya-adler", type: "CERTIFICATION", title: "Аттестация на кю", city: "Адлер", address: "Спортивный комплекс в Адлере, адрес уточняется", lat: 43.4286, lng: 39.9239, offset: 116, days: 1, price: 3500, capacity: 24, level: "С 6 по 1 кю", ageGroup: "U15", gender: "ANY", cover: "/covers/belt.webp", description: "Сдай на следующий пояс: базовая техника, учи-коми, наге-коми и терминология. Перед аттестацией разминка и консультация." },
   { slug: "letniy-sbor-krasnaya-polyana", type: "CAMP", title: "Летний сбор", city: "Красная Поляна", address: "Спортивный зал в Красной Поляне, адрес уточняется", lat: 43.6793, lng: 40.2053, offset: 182, days: 10, price: 48000, capacity: 48, level: "Любой", ageGroup: null, gender: "ANY", cover: "/covers/peak.webp", description: "Главный сбор года. Десять дней, две тренировки в день, восстановление, теория и финальный турнир. Приедешь одним, уедешь другим." },
 ];
 
@@ -26,12 +26,12 @@ const a = (last: string, first: string, gender: Gender, group: AgeGroupCode, age
   ({ last, first, gender, group, age, weight, rank, years, coach, city });
 /** Имена вымышленные. */
 export const ATHLETES: SeedAthlete[] = [
-  a("Орлов", "Тимур", "MALE", "U18", 16, 71.4, "II", 7, 0), a("Лебедев", "Арсен", "MALE", "U13", 11, 33.2, "NONE", 2, 0), a("Мельник", "Глеб", "MALE", "U13", 12, 41.5, "YOUTH_III", 3, 0, "Адлер"),
-  a("Соколова", "Вера", "FEMALE", "U13", 11, 31.4, "NONE", 2, 0), a("Ким", "Алина", "FEMALE", "U13", 12, 39.6, "YOUTH_III", 4, 1, "Краснодар"), a("Гуров", "Марк", "MALE", "U13", 12, 53.8, "YOUTH_II", 4, 1),
+  a("Орлов", "Тимур", "MALE", "U18", 16, 71.4, "II", 7, 0), a("Лебедев", "Арсен", "MALE", "U15", 13, 39.2, "NONE", 2, 0), a("Мельник", "Глеб", "MALE", "U15", 13, 41.5, "YOUTH_III", 3, 0, "Адлер"),
+  a("Соколова", "Вера", "FEMALE", "U15", 13, 37.4, "NONE", 2, 0), a("Ким", "Алина", "FEMALE", "U15", 14, 43.6, "YOUTH_III", 4, 1, "Краснодар"), a("Гуров", "Марк", "MALE", "U15", 13, 53.8, "YOUTH_II", 4, 1),
   a("Асланов", "Руслан", "MALE", "U15", 13, 45.1, "YOUTH_II", 5, 1, "Майкоп"), a("Черных", "Павел", "MALE", "U15", 14, 58.9, "YOUTH_I", 6, 1), a("Данилов", "Егор", "MALE", "U15", 14, 65.2, "III", 6, 0, "Туапсе"),
   a("Мирзоева", "Лейла", "FEMALE", "U15", 13, 43.3, "YOUTH_II", 4, 0), a("Белова", "Софья", "FEMALE", "U15", 14, 51.7, "YOUTH_I", 6, 1, "Адлер"), a("Титова", "Дарья", "FEMALE", "U15", 14, 62.1, "III", 7, 1),
-  a("Хачатрян", "Давид", "MALE", "U18", 15, 59.3, "III", 7, 0), a("Зуев", "Никита", "MALE", "U18", 17, 80.2, "I", 9, 1, "Краснодар"), a("Попов", "Артём", "MALE", "U18", 17, 94.5, "KMS", 10, 0),
-  a("Романова", "Ева", "FEMALE", "U18", 15, 47.4, "II", 7, 1), a("Гаспарян", "Мария", "FEMALE", "U18", 16, 56.2, "I", 8, 0), a("Фомина", "Ксения", "FEMALE", "U18", 17, 69.1, "KMS", 9, 1, "Майкоп"),
+  a("Хачатрян", "Давид", "MALE", "U18", 15, 59.3, "III", 7, 0), a("Зуев", "Никита", "MALE", "U18", 17, 80.2, "I", 9, 1, "Краснодар"), a("Попов", "Артём", "MALE", "U21", 18, 94.5, "KMS", 10, 0),
+  a("Романова", "Ева", "FEMALE", "U18", 15, 47.4, "II", 7, 1), a("Гаспарян", "Мария", "FEMALE", "U18", 16, 56.2, "I", 8, 0), a("Фомина", "Ксения", "FEMALE", "U21", 18, 69.1, "KMS", 9, 1, "Майкоп"),
 ];
 
 /** Имена вымышленные. */

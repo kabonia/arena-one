@@ -33,9 +33,9 @@ enum EventGender {
 }
 
 enum AgeGroupCode {
-  U13
   U15
   U18
+  U21
 }
 
 enum Rank {

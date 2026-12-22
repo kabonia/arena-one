@@ -1,4 +1,4 @@
-import { AGE_GROUPS } from "@/lib/judo/age-groups";
+import { AGE_GROUPS, AGE_RANGE_TEXT } from "@/lib/judo/age-groups";
 import { fitsCategory, suggestCategory, WEIGHT_TOLERANCE_KG } from "@/lib/judo/weight";
 import type { Normalized, RuleContext, RuleIssue, RuleReport } from "@/lib/agent/types";
 
@@ -16,13 +16,13 @@ export function validate(n: Normalized, ctx: RuleContext): RuleReport {
 
   const missing = REQUIRED.filter(([get]) => { const v = get(n); return v === null || v === ""; }).map(([, label]) => label);
   if (missing.length) add("review", "missing", `Не заполнено или не распознано: ${missing.join(", ")}`);
-  if (!n.consentParent) add("reject", "consent-parent", "Нет согласия родителя на участие");
+  if (!n.consentParent) add("reject", "consent-parent", "Нет согласия на участие");
   if (!n.consentData) add("reject", "consent-data", "Нет согласия на обработку данных");
 
   if (!event.published) add("reject", "closed", "Мероприятие снято с публикации");
   if (event.startDate <= ctx.today) add("reject", "started", "Приём заявок закрыт: мероприятие уже началось");
 
-  if (n.age !== null && !n.ageGroup) add("reject", "age", `Возраст ${n.age} на дату старта: принимаем с 11 до 17 лет`);
+  if (n.age !== null && !n.ageGroup) add("reject", "age", `Возраст ${n.age} на дату старта: принимаем ${AGE_RANGE_TEXT}`);
   else if (n.ageGroup && event.ageGroup && n.ageGroup !== event.ageGroup) add("reject", "age-group", `Мероприятие для группы ${AGE_GROUPS[event.ageGroup].label}, а спортсмен в группе ${n.ageGroup}`);
   if (n.gender && event.gender !== "ANY" && n.gender !== event.gender) add("reject", "gender", event.gender === "MALE" ? "Мероприятие только для юношей" : "Мероприятие только для девушек");
 

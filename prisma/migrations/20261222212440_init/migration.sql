@@ -11,7 +11,7 @@ CREATE TYPE "Gender" AS ENUM ('MALE', 'FEMALE');
 CREATE TYPE "EventGender" AS ENUM ('MALE', 'FEMALE', 'ANY');
 
 -- CreateEnum
-CREATE TYPE "AgeGroupCode" AS ENUM ('U13', 'U15', 'U18');
+CREATE TYPE "AgeGroupCode" AS ENUM ('U15', 'U18', 'U21');
 
 -- CreateEnum
 CREATE TYPE "Rank" AS ENUM ('NONE', 'YOUTH_III', 'YOUTH_II', 'YOUTH_I', 'III', 'II', 'I', 'KMS', 'MS');

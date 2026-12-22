@@ -9,7 +9,7 @@ const lenient = <T extends z.ZodType>(schema: T) => schema.optional().catch(unde
 /** Фильтры из адресной строки: мусор отбрасываем, страница всё равно откроется. */
 export const eventFilterSchema = z.object({
   type: lenient(z.enum(["CAMP", "TOURNAMENT", "SEMINAR", "CERTIFICATION"])),
-  group: lenient(z.enum(["U13", "U15", "U18"])),
+  group: lenient(z.enum(["U15", "U18", "U21"])),
   gender: lenient(z.enum(["MALE", "FEMALE"])),
   weight: lenient(z.string().regex(/^[+-]\d{2,3}$/)),
   city: lenient(z.string().trim().min(1).max(60)),
