@@ -41,11 +41,14 @@ export const applicationFormSchema = applicationSchema.refine(separateEmails, EM
 export type ApplicationInput = z.input<typeof applicationSchema>;
 export type ApplicationPayload = z.output<typeof applicationSchema>;
 
+/** Быстрее человек форму не заполнит. */
+export const MIN_FILL_MS = 3000;
 /** Публичная отправка: плюс мероприятие и защита от ботов. */
 export const submitSchema = applicationSchema.extend({
   eventId: z.string().min(1).max(64),
   website: z.string().max(200).optional(),
-  startedAt: z.coerce.number().int(),
+  // Длительность, а не время начала: часы на телефоне могут врать, и заявка живого человека ушла бы в корзину
+  elapsedMs: z.number().min(0),
 }).refine(separateEmails, EMAIL_CLASH);
 
 export const APPLICATION_STATUS: Record<string, { label: string; tone: "ok" | "warn" | "error" | "info" }> = {

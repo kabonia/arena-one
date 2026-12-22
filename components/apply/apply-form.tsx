@@ -11,7 +11,7 @@ import { CheckField, ErrorSummary, InputField, SelectField, TextareaField } from
 import { Progress } from "@/components/ui/progress";
 import { Notice } from "@/components/ui/status";
 import type { Prefill } from "@/lib/applications/prefill";
-import { applicationFormSchema, RANK_UNSURE, SUBMITTER_LABELS, type ApplicationInput, type ApplicationPayload } from "@/lib/applications/schema";
+import { applicationFormSchema, MIN_FILL_MS, RANK_UNSURE, SUBMITTER_LABELS, type ApplicationInput, type ApplicationPayload } from "@/lib/applications/schema";
 import { dateOnly } from "@/lib/dates";
 import { AGE_GROUPS, AGE_RANGE_TEXT, ageGroupOn, isAdultToday } from "@/lib/judo/age-groups";
 import { RANK_LABELS } from "@/lib/judo/ranks";
@@ -37,7 +37,7 @@ export function ApplyForm({ event, prefills }: { event: { id: string; title: str
   const { register, control, formState: { errors, isSubmitting }, setValue, getValues, trigger, reset, handleSubmit } = form;
   const draft = useDraft(event.id, form, step, setStep);
 
-  useEffect(() => { startedAt.current = Date.now(); }, []);
+  useEffect(() => { startedAt.current = performance.now(); }, []);
 
   const [birthDate, gender, weight, role, rank] = useWatch({ control, name: ["birthDate", "gender", "weightKg", "submitterRole", "rank"] });
   const adult = !!birthDate && isAdultToday(birthDate);
@@ -54,10 +54,13 @@ export function ApplyForm({ event, prefills }: { event: { id: string; title: str
 
   const submit = async (values: ApplicationPayload) => {
     setFailure(null);
+    // Готовый черновик можно отправить и за секунду: ждём сами, чтобы сервер не принял человека за бота
+    const rest = MIN_FILL_MS - (performance.now() - startedAt.current);
+    if (rest > 0) await new Promise((resolve) => setTimeout(resolve, rest + 50));
     try {
       const res = await fetch("/api/applications", {
         method: "POST", headers: { "content-type": "application/json" },
-        body: JSON.stringify({ ...values, eventId: event.id, website: trap, startedAt: startedAt.current }),
+        body: JSON.stringify({ ...values, eventId: event.id, website: trap, elapsedMs: Math.round(performance.now() - startedAt.current) }),
       });
       const body = (await res.json()) as { id: string } | AppError;
       if (res.ok && "id" in body) { draft.clear(); setDone(body.id); return; }
@@ -128,7 +131,7 @@ export function ApplyForm({ event, prefills }: { event: { id: string; title: str
             <CheckField {...reg("consentData")} label="Согласен на обработку данных спортсмена для участия в мероприятии" />
           </div>
         </>}
-        <div aria-hidden className="absolute -left-[9999px] h-px w-px overflow-hidden"><label>Сайт<input tabIndex={-1} autoComplete="off" value={trap} onChange={(e) => setTrap(e.target.value)} /></label></div>
+        <div aria-hidden className="absolute -left-[9999px] h-px w-px overflow-hidden"><label>Не заполняйте это поле<input tabIndex={-1} autoComplete="off" value={trap} onChange={(e) => setTrap(e.target.value)} /></label></div>
       </div>
 
       <div className="sticky bottom-[calc(4.1rem+env(safe-area-inset-bottom))] z-20 -mx-5 mt-8 flex gap-3 border-t border-line bg-bg px-5 py-3 md:static md:mx-0 md:px-0">
