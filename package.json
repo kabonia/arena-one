@@ -33,12 +33,14 @@
     "bullmq": "^6.7.14",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
+    "dotenv": "^18.0.10",
     "framer-motion": "^12.43.0",
     "ioredis": "^5.11.1",
     "lucide-react": "^1.95.0",
     "next": "15.5.31",
     "next-auth": "5.0.0-beta.32",
     "nodemailer": "^10.6.7",
+    "prisma": "^6.19.3",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-hook-form": "^7.94.0",
@@ -46,6 +48,8 @@
     "server-only": "^0.0.1",
     "sharp": "^0.35.6",
     "tailwind-merge": "^3.7.3",
+    "tsx": "^4.23.16",
+    "typescript": "^5.9.3",
     "zod": "^4.6.7"
   },
   "devDependencies": {
@@ -57,14 +61,10 @@
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@vitest/coverage-v8": "^5.1.2",
-    "dotenv": "^18.0.10",
     "eslint": "^9.39.5",
     "eslint-config-next": "15.5.31",
     "msw": "^2.15.0",
-    "prisma": "^6.19.3",
     "tailwindcss": "^4.3.5",
-    "tsx": "^4.23.16",
-    "typescript": "^5.9.3",
     "vite-tsconfig-paths": "^5.1.4",
     "vitest": "^5.1.2"
   }
