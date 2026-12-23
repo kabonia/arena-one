@@ -10,10 +10,13 @@ test("несуществующая страница: 404 и путь дальш�
 test("нет сети: вместо ошибки браузера своя страница, со связью всё возвращается", async ({ page, context }) => {
   await page.goto("/");
   await page.evaluate(() => navigator.serviceWorker.ready.then(() => undefined));
-  await page.reload();
+  // Кэш браузера телефон чистит сам, поэтому заглушка держится только на своих файлах
+  await (await context.newCDPSession(page)).send("Network.clearBrowserCache");
   await context.setOffline(true);
   await page.goto("/events");
-  await expect(page.getByRole("heading", { level: 1, name: "Нет сети" })).toBeVisible();
+  const title = page.getByRole("heading", { level: 1, name: "Нет сети" });
+  await expect(title).toBeVisible();
+  await expect(title).toHaveCSS("text-transform", "uppercase");
   await context.setOffline(false);
   await page.goto("/events");
   await expect(page.getByRole("heading", { level: 1, name: "Календарь" })).toBeVisible();

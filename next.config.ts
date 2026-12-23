@@ -15,6 +15,8 @@ const csp = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // Публичные страницы живут 60 с. По умолчанию Next разрешает браузеру ещё год показывать старую копию и обновлять её в фоне
+  expireTime: 60,
   serverExternalPackages: ["@node-rs/argon2", "bullmq", "ioredis", "sharp", "nodemailer"],
   outputFileTracingIncludes: { "/**/*": ["./public/av/**/*", "./app/globals.css"] },
   images: { formats: ["image/avif", "image/webp"], deviceSizes: [390, 640, 768, 1080, 1280], imageSizes: [96, 160, 256] },
