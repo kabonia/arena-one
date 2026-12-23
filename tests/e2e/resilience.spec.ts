@@ -57,19 +57,20 @@ test("ошибка сервера показана у поля, в сводке,
 });
 
 test("фильтры календаря сужают список, живут в адресе и терпят мусор", async ({ page }) => {
+  // Сценарии админа рядом публикуют и снимают события, поэтому смотрим на карточки, а не на общее число
+  const card = (name: string) => page.getByRole("heading", { name });
   await page.goto("/events");
-  const found = page.getByRole("status").filter({ hasText: /Нашли|Ничего/ });
-  const all = await found.innerText();
+  await expect(card("Весенний кубок")).toBeVisible();
   await page.getByText("Фильтры").click();
   await page.getByLabel("Город").selectOption("Адлер");
   await page.getByLabel("Что").selectOption("Семинар");
   await page.getByRole("button", { name: "Показать" }).click();
   await expect(page).toHaveURL(/city=/);
-  await expect(found).toHaveText("Нашли 1 мероприятие");
-  expect(all).not.toBe("Нашли 1 мероприятие");
-  await expect(page.getByRole("heading", { name: "Семинар по нэ-ваза" })).toBeVisible();
+  await expect(page.getByRole("status").getByText("Нашли 1 мероприятие")).toBeVisible();
+  await expect(card("Семинар по нэ-ваза")).toBeVisible();
+  await expect(card("Весенний кубок")).toBeHidden();
   await page.goto("/events?group=НЕТ&page=-5&from=вчера&priceMax=abc");
-  await expect(found).toHaveText(all);
+  await expect(card("Весенний кубок")).toBeVisible();
 });
 
 test.describe("кабинет", () => {
