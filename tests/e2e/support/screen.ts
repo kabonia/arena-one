@@ -4,7 +4,12 @@ import { expect } from "@/tests/e2e/support/test";
 
 /** Экран в порядке: ничего не вылезло вбок, нет нарушений WCAG 2.2 A и AA, заголовки идут по порядку. */
 export async function checkScreen(page: Page, where = page.url()) {
-  await expect(page.locator(".skeleton, .animate-pulse"), `загрузка закончилась: ${where}`).toHaveCount(0);
+  const loading = page.locator(".skeleton, .animate-pulse");
+  await expect(async () => {
+    // График загружается, только когда до него долистали
+    if (await loading.count()) await loading.first().scrollIntoViewIfNeeded({ timeout: 1000 });
+    await expect(loading, `загрузка закончилась: ${where}`).toHaveCount(0, { timeout: 1000 });
+  }).toPass({ timeout: 15_000 });
   await expect(page, `заголовок вкладки: ${where}`).toHaveTitle(/Arena One/);
   const extra = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   expect(extra, `горизонтальная прокрутка: ${where}`).toBeLessThanOrEqual(0);
