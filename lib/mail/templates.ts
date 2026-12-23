@@ -4,9 +4,10 @@ import { getEnv } from "@/lib/env";
 const url = (path: string) => `${getEnv().NEXTAUTH_URL}${path}`;
 const sign = "\n\nArena One, Сочи";
 
+export const inviteUrl = (token: string) => url(`/invite/${token}`);
 export const inviteMail = (to: string, firstName: string, token: string, eventTitle?: string): Mail => ({
   to, subject: "Приглашение в Arena One",
-  text: `${firstName}, здравствуйте!\n\n${eventTitle ? `Заявка на «${eventTitle}» принята. ` : ""}Для вас создан кабинет. Придумайте пароль по ссылке, она работает 7 дней и только один раз:\n${url(`/invite/${token}`)}${sign}`,
+  text: `${firstName}, здравствуйте!\n\n${eventTitle ? `Заявка на «${eventTitle}» принята. ` : ""}Для вас создан кабинет. Придумайте пароль по ссылке, она работает 7 дней и только один раз:\n${inviteUrl(token)}${sign}`,
 });
 export const resetMail = (to: string, token: string): Mail => ({
   to, subject: "Новый пароль в Arena One",

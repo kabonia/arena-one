@@ -18,6 +18,7 @@
     "test:e2e": "playwright test",
     "db:migrate": "prisma migrate deploy",
     "db:migrate:dev": "prisma migrate dev",
+    "admin:create": "tsx --conditions=react-server scripts/create-admin.ts",
     "db:seed": "tsx --conditions=react-server prisma/seed.ts",
     "assets:avatar": "tsx scripts/build-avatar.ts",
     "assets:brand": "tsx scripts/build-brand.ts",

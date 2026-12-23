@@ -6,7 +6,7 @@ import type { Actor } from "@/lib/auth/guards";
 import { issueToken } from "@/lib/auth/tokens";
 import { db } from "@/lib/db";
 import { saveLoadout } from "@/lib/gamification/progress";
-import { coachVerifiedMail, inviteMail } from "@/lib/mail/templates";
+import { coachVerifiedMail, inviteMail, inviteUrl } from "@/lib/mail/templates";
 import { sendMail } from "@/lib/mail/send";
 import { pageField, pagesOf, searchField, skipTake } from "@/lib/paging";
 import { fail, ok, type Result } from "@/lib/result";
@@ -80,19 +80,30 @@ export async function assignCoach(actor: Actor, athleteId: string, coachId: stri
 }
 
 export const staffInviteSchema = z.object({ role: z.enum(["COACH", "ADMIN"], { error: "Выберите роль" }), firstName: z.string({ error: "Укажите имя" }).trim().min(1).max(60), lastName: z.string({ error: "Укажите фамилию" }).trim().min(1).max(60), email: z.string({ error: "Укажите email" }).trim().toLowerCase().pipe(z.email("Проверьте email")) });
-export async function inviteStaff(actor: Actor, input: z.output<typeof staffInviteSchema>): Promise<Result<null>> {
+type StaffInvite = z.output<typeof staffInviteSchema>;
+
+async function createStaff(actorId: string | null, input: StaffInvite): Promise<Result<string>> {
   try {
-    const token = await db.$transaction(async (tx) => {
+    return ok(await db.$transaction(async (tx) => {
       const user = await tx.user.create({ data: { ...input, status: "PENDING" } });
-      await audit(tx, { actorId: actor.id, actorRole: actor.role, action: "user.invited", entity: "User", entityId: user.id, diff: { role: [null, input.role] } });
+      await audit(tx, { actorId, actorRole: "ADMIN", action: "user.invited", entity: "User", entityId: user.id, diff: { role: [null, input.role] } });
       return issueToken(tx, user.id, "INVITE");
-    });
-    await sendMail(inviteMail(input.email, input.firstName, token));
-    return ok(null);
+    }));
   } catch (error) {
     if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") return fail("CONFLICT", "Проверьте поля формы", { email: "Этот email уже занят" });
     throw error;
   }
+}
+export async function inviteStaff(actor: Actor, input: StaffInvite): Promise<Result<null>> {
+  const token = await createStaff(actor.id, input);
+  if (!token.ok) return token;
+  await sendMail(inviteMail(input.email, input.firstName, token.data));
+  return ok(null);
+}
+/** Для команды на сервере: пригласить первого администратора изнутри ещё некому. Отдаёт ссылку, поэтому почта не нужна. */
+export async function inviteFirstAdmin(input: StaffInvite): Promise<Result<string>> {
+  const token = await createStaff(null, { ...input, role: "ADMIN" });
+  return token.ok ? ok(inviteUrl(token.data)) : token;
 }
 export async function resendInvite(actor: Actor, id: string): Promise<Result<null>> {
   const user = await db.user.findFirst({ where: { id, deletedAt: null, passwordHash: null, status: { not: "BLOCKED" } } });

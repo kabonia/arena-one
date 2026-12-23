@@ -2,7 +2,8 @@ import { describe, expect, it } from "vitest";
 import { assignCoachAction, bulkEventsAction, bulkUsersAction, completeEventAction, decideAction, deleteProgramAction, deleteUserAction, draftAction, inviteStaffAction, resendInviteAction, resetAvatarAction, saveCategoryAction, saveEventAction, savePageAction, saveProgramAction, verifyCoachAction } from "@/app/(app)/admin/actions";
 import { auditFor, getEditablePage, listCategories, listPages, recentAudit } from "@/lib/admin/content";
 import { activeCoaches, eventListSchema, getAdminEvent, listAdminEvents, previewEvents } from "@/lib/admin/events";
-import { getUser, listUsers, previewUsers, userListSchema } from "@/lib/admin/users";
+import { getUser, inviteFirstAdmin, listUsers, previewUsers, userListSchema } from "@/lib/admin/users";
+import { setPasswordByToken } from "@/lib/auth/account";
 import { getLoadout } from "@/lib/athletes/queries";
 import { getPage } from "@/lib/content/queries";
 import { addDays, isoDay, today } from "@/lib/dates";
@@ -144,6 +145,18 @@ describe("пользователи", () => {
     expect(await resendInviteAction((await makeUser("COACH", { passwordHash: "x" })).id)).toMatchObject({ error: { code: "CONFLICT" } });
     expect(await actions("User", user.id)).toEqual(["user.invited", "user.reinvited", "user.reinvited"]);
     expect((await auditFor("User", user.id))[0]!.actorId).toBe(admin.id);
+  });
+
+  it("первый администратор: ссылка вместо письма, роль всегда ADMIN", async () => {
+    const input = { role: "COACH" as const, firstName: "Ирина", lastName: "Первая", email: `first-${unique()}@example.test` };
+    const link = await inviteFirstAdmin(input);
+    const [token] = link.ok ? /[^/]+$/.exec(link.data)! : [""];
+    expect((await setPasswordByToken("INVITE", { token, password: "Первый-Пояс-27", repeat: "Первый-Пояс-27" })).ok).toBe(true);
+    const user = await db.user.findUniqueOrThrow({ where: { email: input.email } });
+    expect(user).toMatchObject({ role: "ADMIN", status: "ACTIVE" });
+    expect(mailsTo(input.email)).toHaveLength(0);
+    expect((await auditFor("User", user.id)).map((a) => a.actorId)).toEqual([null]);
+    expect(await inviteFirstAdmin(input)).toMatchObject({ error: { code: "CONFLICT" } });
   });
 
   it("подтверждение тренера открывает кабинет, обновляет сессию и шлёт письмо", async () => {
