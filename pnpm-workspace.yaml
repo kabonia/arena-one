@@ -6,5 +6,9 @@ onlyBuiltDependencies:
   - prisma
   - sharp
 
+# Скрипт msw нужен только для работы в браузере, а здесь он живёт в тестах Node
+ignoredBuiltDependencies:
+  - msw
+
 patchedDependencies:
   next@15.5.31: patches/next@15.5.31.patch
