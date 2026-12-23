@@ -3,8 +3,8 @@ import Link from "next/link";
 import { Accent, SectionTitle } from "@/components/brand/section-title";
 import { SampleNote } from "@/components/content/blocks";
 import { EventCard } from "@/components/events/event-card";
+import { NoEvents } from "@/components/events/no-events";
 import { Button } from "@/components/ui/button";
-import { EmptyState } from "@/components/ui/empty-state";
 import { Stat } from "@/components/ui/stat";
 import { getPage } from "@/lib/content/queries";
 import { publicStats, upcomingEvents } from "@/lib/events/queries";
@@ -16,6 +16,13 @@ export default async function HomePage() {
   const [stats, events, camps, page] = await Promise.all([publicStats(), upcomingEvents(), upcomingEvents("CAMP"), getPage("home")]);
   const [money, medals, spend] = page.blocks;
   const camp = camps[0];
+  // Пока сборов не было, нули ничего не рассказывают
+  const facts = [
+    { value: stats.camps, label: `${plural(stats.camps, ["сбор", "сбора", "сборов"])} в календаре` },
+    { value: stats.athletes, label: `${plural(stats.athletes, ["спортсмен", "спортсмена", "спортсменов"])} на сборах` },
+    { value: stats.cities, label: `${plural(stats.cities, ["город", "города", "городов"])}, откуда приезжают` },
+    ...(medals?.type === "figures" ? medals.items.slice(0, 1).map(({ value, label }) => ({ value, label: medals.sample ? "медалей (пример)" : label })) : []),
+  ].filter(({ value }) => value !== 0);
   return (
     <>
       <section className="on-dark diagonal bg-navy">
@@ -35,17 +42,16 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <section className="shell py-14" aria-label="Arena One в цифрах">
-        <dl className="grid grid-cols-2 gap-6 md:grid-cols-4">
-          <Stat value={stats.camps} label={`${plural(stats.camps, ["сбор", "сбора", "сборов"])} в календаре`} /><Stat value={stats.athletes} label={`${plural(stats.athletes, ["спортсмен", "спортсмена", "спортсменов"])} на сборах`} /><Stat value={stats.cities} label={`${plural(stats.cities, ["город", "города", "городов"])}, откуда приезжают`} />
-          {medals?.type === "figures" && medals.items[0] && <Stat value={medals.items[0].value} label={medals.sample ? "медалей (пример)" : medals.items[0].label} />}
-        </dl>
-      </section>
+      {facts.length > 0 && (
+        <section className="shell py-14" aria-label="Arena One в цифрах">
+          <dl className="grid grid-cols-2 gap-6 md:grid-cols-4">{facts.map((fact) => <Stat key={fact.label} {...fact} />)}</dl>
+        </section>
+      )}
 
       <section className="shell py-10">
         <SectionTitle number="01" action={<Link href="/events" className="hidden min-h-11 items-center font-bold text-accent hover:underline sm:flex">Весь календарь</Link>}>Скоро на <Accent>татами</Accent></SectionTitle>
         {events.length ? <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">{events.map((e) => <EventCard key={e.id} event={e} />)}</div>
-          : <EmptyState title="Новые даты готовим" text="Как только утвердим расписание, мероприятия появятся здесь." action={<Button asChild variant="outline"><Link href="/about">Узнать о сборах</Link></Button>} />}
+          : <NoEvents />}
       </section>
 
       <section className="on-dark mt-10 bg-navy">

@@ -2,7 +2,7 @@ import { SlidersHorizontal } from "lucide-react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { InputField, SelectField } from "@/components/ui/field";
-import { EVENT_TYPE_LABELS, type EventFilter } from "@/lib/events/schema";
+import { activeFilters, EVENT_TYPE_LABELS, type EventFilter } from "@/lib/events/schema";
 import { AGE_GROUP_CODES, AGE_GROUPS } from "@/lib/judo/age-groups";
 import { categoriesFor } from "@/lib/judo/weight";
 
@@ -12,7 +12,7 @@ export function EventFilters({ filter, cities }: { filter: EventFilter; cities: 
   const genders = filter.gender ? [filter.gender] : (["MALE", "FEMALE"] as const);
   const weights = [...new Set(groups.flatMap((g) => genders.flatMap((s) => categoriesFor(g, s).map((c) => c.label))))]
     .sort((a, b) => Math.abs(Number(a)) - Math.abs(Number(b)) || a.localeCompare(b));
-  const active = [filter.type, filter.group, filter.gender, filter.weight, filter.city, filter.from, filter.to, filter.priceMax].filter(Boolean).length;
+  const active = activeFilters(filter);
   return (
     <details className="group mb-8 border-y border-line" open={active > 0}>
       <summary className="flex min-h-14 list-none items-center gap-3 font-bold [&::-webkit-details-marker]:hidden">

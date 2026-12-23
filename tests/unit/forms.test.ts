@@ -15,7 +15,7 @@ import { athleteOnboardingSchema, coachOnboardingSchema, registerSchema, setPass
 import * as coach from "@/lib/coach/service";
 import { metricsSchema } from "@/lib/coach/service";
 import { blocksSchema } from "@/lib/content/schema";
-import { eventFilterSchema } from "@/lib/events/schema";
+import { activeFilters, eventFilterSchema } from "@/lib/events/schema";
 import * as merch from "@/lib/merch/service";
 import { preorderSchema, productSchema } from "@/lib/merch/service";
 import { parseInput } from "@/lib/validation";
@@ -70,6 +70,7 @@ describe("админка", () => {
 
 describe("публичные фильтры", () => {
   it("мусор в адресе отбрасывается, страница открывается", () => expect(eventFilterSchema.parse({ group: "U99", gender: "X", priceMax: "дорого", page: "-3", sort: "evil", type: "CAMP", city: " Сочи " })).toEqual({ type: "CAMP", city: "Сочи", sort: "date", page: 1 }));
+  it("порядок и страница условиями не считаются", () => { expect(activeFilters(eventFilterSchema.parse({ sort: "price", page: "2" }))).toBe(0); expect(activeFilters(eventFilterSchema.parse({ city: "Сочи", priceMax: "50000", sort: "price" }))).toBe(2); });
 });
 
 describe("сводка", () => {

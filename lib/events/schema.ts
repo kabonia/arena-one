@@ -21,3 +21,5 @@ export const eventFilterSchema = z.object({
   page: z.coerce.number().int().min(1).max(1000).catch(1),
 });
 export type EventFilter = z.output<typeof eventFilterSchema>;
+/** Сколько условий выбрано. Порядок и страница список не сужают. */
+export const activeFilters = (filter: EventFilter) => Object.entries(filter).filter(([key, value]) => value !== undefined && key !== "sort" && key !== "page").length;
