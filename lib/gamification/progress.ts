@@ -112,6 +112,7 @@ export async function syncProgress(tx: Tx, userId: string) {
 
 const slotKey = (slot: string) => `${slot.toLowerCase()}Id`;
 
+/** Сборка из предметов. Готовый образ при этом снимается: показываем то, что сохранили последним. */
 export async function saveLoadout(tx: Tx, userId: string, loadout: Loadout = DEFAULT_LOADOUT) {
   const items = await tx.avatarItem.findMany({ where: { code: { in: Object.values(loadout) } } });
   const ids = Object.fromEntries(
@@ -121,7 +122,7 @@ export async function saveLoadout(tx: Tx, userId: string, loadout: Loadout = DEF
       return [slotKey(slot), item.id];
     }),
   ) as Record<`${Slot}Id`, string>;
-  const config = await tx.avatarConfig.upsert({ where: { userId }, create: { userId, ...ids }, update: ids });
+  const config = await tx.avatarConfig.upsert({ where: { userId }, create: { userId, ...ids }, update: { ...ids, look: null } });
   await tx.athleteProfile.update({ where: { userId }, data: { avatarConfigId: config.id } });
   return config;
 }

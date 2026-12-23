@@ -20,7 +20,8 @@ const CROP: Record<Slot, string> = {
 };
 type Layers = Record<string, string>;
 
-export function AvatarEditor({ saved, owned, layers: initial }: { saved: Loadout; owned: string[]; layers: Layers }) {
+/** worn: на спортсмене сейчас сборка, а не готовый образ. Если образ, сборку можно вернуть и без правок. */
+export function AvatarEditor({ saved, worn, owned, layers: initial, onSaved }: { saved: Loadout; worn: boolean; owned: string[]; layers: Layers; onSaved: () => void }) {
   const [current, setCurrent] = useState(saved);
   const [stored, setStored] = useState(saved);
   const [slot, setSlot] = useState<Slot>("chassis");
@@ -64,13 +65,13 @@ export function AvatarEditor({ saved, owned, layers: initial }: { saved: Loadout
     const result = await saveAvatarAction(current).catch(() => null);
     if (!result?.ok) return toast({ tone: "error", text: result ? result.error.message : "Не сохранилось: нет связи. Образ на месте.", retry: result ? undefined : save });
     setStored(current);
+    onSaved();
     toast({ tone: "ok", text: "Аватар сохранён" });
   });
 
   return (
     <div className="grid gap-5 lg:grid-cols-[minmax(0,26rem)_1fr] lg:gap-12">
       <div className="lg:sticky lg:top-24 lg:self-start">
-        <h1 className="sr-only">Аватар</h1>
         <LazyMotion features={domAnimation} strict>
           <MotionConfig reducedMotion="user">
             <m.div key={Object.values(current).join()} initial={{ scale: 0.985 }} animate={{ scale: 1 }} transition={{ type: "spring", stiffness: 420, damping: 24 }} role="img" aria-label={describeLoadout(current)}
@@ -93,7 +94,7 @@ export function AvatarEditor({ saved, owned, layers: initial }: { saved: Loadout
         </fieldset>
         <p role="status" className="min-h-10 pt-2 leading-snug text-muted">{message}</p>
         <div className="sticky above-tabs z-10 -mx-5 flex gap-3 bg-navy px-5 py-3 md:static md:mx-0 md:px-0">
-          <Button loading={saving} disabled={!dirty} onClick={save} className="flex-1 lg:flex-none">Сохранить аватар</Button>
+          <Button loading={saving} disabled={!dirty && worn} onClick={save} className="flex-1 lg:flex-none">Сохранить аватар</Button>
           <Button variant="outline" disabled={!dirty || saving} onClick={() => { setCurrent(stored); setMessage("Вернули сохранённый образ"); }}>Отменить</Button>
         </div>
       </div>

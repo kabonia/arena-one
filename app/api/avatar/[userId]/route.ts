@@ -1,6 +1,6 @@
 import { z } from "zod";
-import { getLoadout } from "@/lib/athletes/queries";
-import { avatarPng } from "@/lib/avatar/render";
+import { getAvatar } from "@/lib/athletes/queries";
+import { wornPng } from "@/lib/avatar/render";
 import { canSeeAvatar, getActor } from "@/lib/auth/guards";
 import { handle, respond } from "@/lib/http";
 import { fail } from "@/lib/result";
@@ -12,6 +12,6 @@ export const GET = handle(async (request: Request, { params }: { params: Promise
   if (!actor) return respond(fail("UNAUTHORIZED", "Войдите, чтобы продолжить"));
   const { userId } = await params;
   if (!(await canSeeAvatar(actor, userId))) return respond(fail("FORBIDDEN", "Недостаточно прав"));
-  const png = await avatarPng(await getLoadout(userId), widthSchema.parse(new URL(request.url).searchParams.get("w") ?? 96));
+  const png = await wornPng(await getAvatar(userId), widthSchema.parse(new URL(request.url).searchParams.get("w") ?? 96));
   return new Response(new Uint8Array(png), { headers: { "Content-Type": "image/png", "Cache-Control": "private, max-age=300" } });
 });
