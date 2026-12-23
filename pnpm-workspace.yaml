@@ -12,3 +12,15 @@ ignoredBuiltDependencies:
 
 patchedDependencies:
   next@15.5.31: patches/next@15.5.31.patch
+
+# Исправления уязвимостей в зависимостях, которые сами Next 15 и Prisma 6 уже не обновят
+overrides:
+  next>postcss: ^8.5.23
+  '@prisma/config>effect': ^3.22.1
+  '@prisma/config>deepmerge-ts': ^8.0.0
+
+# Auth.js берёт nodemailer только для входа по ссылке из письма, у нас такого входа нет
+peerDependencyRules:
+  allowedVersions:
+    next-auth>nodemailer: '10'
+    '@auth/core>nodemailer': '10'

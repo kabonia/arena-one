@@ -9,7 +9,7 @@ Next.js 15, TypeScript, Tailwind CSS 4, Prisma, PostgreSQL 16, Redis 7, BullMQ, 
 
 ## Запуск на своём компьютере
 
-Нужны Node.js 20 или новее, pnpm 10 и Docker.
+Нужны Node.js 22.12 или новее, pnpm 10 и Docker.
 
 ```bash
 cp .env.example .env      # заполните значения из таблицы ниже
