@@ -18,7 +18,8 @@ export const reviewFilterSchema = z.object({
   sort: z.enum(["old", "new"]).catch("old"),
   page: pageField,
 });
-const TAB: Record<string, ApplicationStatus[] | undefined> = { review: ["NEEDS_REVIEW", "NEW", "PROCESSING"], waitlist: ["AUTO_WAITLIST", "WAITLIST"], done: ["AUTO_CONFIRMED", "CONFIRMED", "REJECTED"], all: undefined };
+const OPEN: ApplicationStatus[] = ["NEEDS_REVIEW", "NEW", "PROCESSING"];
+const TAB: Record<string, ApplicationStatus[] | undefined> = { review: OPEN, waitlist: ["AUTO_WAITLIST", "WAITLIST"], done: ["AUTO_CONFIRMED", "CONFIRMED", "REJECTED"], all: undefined };
 
 export async function listApplications(f: z.output<typeof reviewFilterSchema>) {
   const where: Prisma.ApplicationWhereInput = {
@@ -28,7 +29,7 @@ export async function listApplications(f: z.output<typeof reviewFilterSchema>) {
   const [rows, total, waiting] = await Promise.all([
     db.application.findMany({ where, include: { event: { select: { title: true, startDate: true } } }, orderBy: { createdAt: f.sort === "old" ? "asc" : "desc" }, ...skipTake(f.page) }),
     db.application.count({ where }),
-    db.application.count({ where: { status: "NEEDS_REVIEW" } }),
+    db.application.count({ where: { status: { in: OPEN } } }),
   ]);
   return {
     items: rows.map((r) => { const p = r.formPayload as Record<string, string>; return { id: r.id, status: r.status, createdAt: r.createdAt, event: r.event.title, name: `${p.lastName ?? ""} ${p.firstName ?? ""}`.trim(), reasons: r.statusReasons }; }),

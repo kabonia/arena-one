@@ -1,7 +1,6 @@
 import "dotenv/config";
 import { Worker } from "bullmq";
-import { STALE_MS } from "@/lib/agent/pipeline";
-import { processApplication } from "@/lib/agent/pipeline";
+import { processApplication, STALE_MS } from "@/lib/agent/pipeline";
 import { enqueueApplication, getQueue, QUEUE, type ApplicationJob } from "@/lib/agent/queue";
 import { db } from "@/lib/db";
 import { log } from "@/lib/log";
@@ -10,7 +9,7 @@ import { createQueueConnection } from "@/lib/redis";
 /** Подбирает заявки, которые не попали в очередь или зависли. */
 async function sweep() {
   const lost = await db.application.findMany({
-    where: { OR: [{ status: "NEW", createdAt: { lt: new Date(Date.now() - 30_000) } }, { status: "PROCESSING", runs: { none: { startedAt: { gt: new Date(Date.now() - STALE_MS) } } } }], NOT: { id: { startsWith: "seed-" } } },
+    where: { OR: [{ status: "NEW", createdAt: { lt: new Date(Date.now() - 30_000) } }, { status: "PROCESSING", runs: { none: { startedAt: { gt: new Date(Date.now() - STALE_MS) } } } }] },
     select: { id: true }, take: 100,
   });
   for (const { id } of lost) await enqueueApplication(id);
