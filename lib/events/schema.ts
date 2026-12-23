@@ -1,3 +1,4 @@
+import "@/lib/zod-config";
 import { z } from "zod";
 
 export const EVENT_TYPE_LABELS = { CAMP: "Сбор", TOURNAMENT: "Турнир", SEMINAR: "Семинар", CERTIFICATION: "Аттестация" } as const;
