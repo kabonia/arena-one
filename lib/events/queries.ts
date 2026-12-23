@@ -1,6 +1,7 @@
 import "server-only";
 import type { Prisma } from "@prisma/client";
 import { unstable_cache } from "next/cache";
+import { cache } from "react";
 import { dateOnly, isoDay } from "@/lib/dates";
 import { db } from "@/lib/db";
 import { PAGE_SIZE, type EventFilter } from "@/lib/events/schema";
@@ -84,10 +85,11 @@ export const getEventBySlug = unstable_cache(
 export type EventDetails = NonNullable<Awaited<ReturnType<typeof getEventBySlug>>>;
 
 /** Для формы заявки: без кэша, чтобы не принять заявку на снятое мероприятие. */
-export async function getEventForApply(id: string) {
+/** Шапка и форма заявки читают событие одним запросом. */
+export const getEventForApply = cache(async (id: string) => {
   const e = await db.event.findFirst({ where: { id, ...visible }, include: cardInclude });
   return e ? toCard(e) : null;
-}
+});
 
 export const publicStats = unstable_cache(
   async () => {
