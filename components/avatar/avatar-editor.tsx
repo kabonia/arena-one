@@ -92,7 +92,7 @@ export function AvatarEditor({ saved, owned, layers: initial }: { saved: Loadout
           )}
         </fieldset>
         <p role="status" className="min-h-10 pt-2 leading-snug text-muted">{message}</p>
-        <div className="sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] z-10 -mx-5 flex gap-3 bg-navy px-5 py-3 md:static md:mx-0 md:px-0">
+        <div className="sticky above-tabs z-10 -mx-5 flex gap-3 bg-navy px-5 py-3 md:static md:mx-0 md:px-0">
           <Button loading={saving} disabled={!dirty} onClick={save} className="flex-1 lg:flex-none">Сохранить аватар</Button>
           <Button variant="outline" disabled={!dirty || saving} onClick={() => { setCurrent(stored); setMessage("Вернули сохранённый образ"); }}>Отменить</Button>
         </div>

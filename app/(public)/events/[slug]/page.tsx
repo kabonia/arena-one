@@ -53,7 +53,7 @@ export default async function EventPage({ params }: Props) {
         </div>
         <aside className="hidden lg:block"><div className="sticky top-24 space-y-5 border-t-[3px] border-blue bg-surface p-6"><Price {...event} /><SeatsLeft free={event.free} />{open ? <Button asChild size="full"><Link href={`/apply/${event.id}`}>{APPLY_LABELS[event.type]}</Link></Button> : <Notice tone="info">Приём заявок закрыт</Notice>}</div></aside>
       </div>
-      <div className="fixed inset-x-0 bottom-[calc(4.1rem+env(safe-area-inset-bottom))] z-30 border-t border-line bg-bg md:bottom-0 lg:hidden">
+      <div className="fixed inset-x-0 above-tabs z-30 border-t border-line bg-bg md:bottom-0 lg:hidden">
         <div className="shell flex items-center justify-between gap-4 py-3">
           <div className="leading-tight"><p className="text-xl font-extrabold">{formatMoney(event.price)}</p><p className="text-[0.9375rem] text-muted">{event.free ? `Свободно: ${event.free}` : "Лист ожидания"}</p></div>
           {open ? <Button asChild><Link href={`/apply/${event.id}`}>{APPLY_LABELS[event.type]}</Link></Button> : <span className="font-semibold">Приём заявок закрыт</span>}

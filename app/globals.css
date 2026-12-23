@@ -194,6 +194,10 @@
   position: relative;
   z-index: 1;
 }
+/* Панель действий над нижней навигацией: на пиксель уходит под неё, иначе в щели виден текст страницы */
+@utility above-tabs {
+  bottom: calc(4rem + env(safe-area-inset-bottom));
+}
 @utility skeleton {
   background: var(--disabled);
   animation: skeleton 1.4s ease-in-out infinite;

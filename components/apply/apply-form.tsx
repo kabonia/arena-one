@@ -146,7 +146,7 @@ export function ApplyForm({ event, prefills }: { event: { id: string; title: str
         <div aria-hidden className="absolute -left-[9999px] h-px w-px overflow-hidden"><label>Не заполняйте это поле<input tabIndex={-1} autoComplete="off" value={trap} onChange={(e) => setTrap(e.target.value)} /></label></div>
       </div>
 
-      <div className="sticky bottom-[calc(4.1rem+env(safe-area-inset-bottom))] z-20 -mx-5 mt-8 flex gap-3 border-t border-line bg-bg px-5 py-3 md:static md:mx-0 md:px-0">
+      <div className="sticky above-tabs z-20 -mx-5 mt-8 flex gap-3 border-t border-line bg-bg px-5 py-3 md:static md:mx-0 md:px-0">
         {step > 0 ? <Button variant="outline" onClick={() => go(step - 1)}>Назад</Button> : <Button asChild variant="outline"><Link href="/events">К календарю</Link></Button>}
         {last ? <Button key="send" type="submit" className="flex-1" loading={isSubmitting}>Отправить заявку</Button> : <Button key="next" className="flex-1" onClick={next}>Дальше</Button>}
       </div>
