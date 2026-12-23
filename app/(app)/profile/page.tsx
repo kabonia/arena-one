@@ -7,7 +7,7 @@ import { SectionTitle } from "@/components/brand/section-title";
 import { ActionForm, FormCheck, FormInput, SubmitButton } from "@/components/forms/action-form";
 import { Button } from "@/components/ui/button";
 import { Status } from "@/components/ui/status";
-import { getLoadout } from "@/lib/athletes/queries";
+import { getAvatar } from "@/lib/athletes/queries";
 import { getAccount } from "@/lib/auth/account";
 import { requirePage } from "@/lib/auth/guards";
 import { formatMoney } from "@/lib/format";
@@ -19,11 +19,11 @@ export default async function ProfilePage() {
   const actor = await requirePage("/profile", "ATHLETE", "PARENT", "COACH", "ADMIN");
   const me = await getAccount(actor.id);
   const athlete = actor.role === "ATHLETE";
-  const [loadout, orders] = athlete ? await Promise.all([getLoadout(actor.id), myPreorders(actor.id)]) : [null, []];
+  const [avatar, orders] = athlete ? await Promise.all([getAvatar(actor.id), myPreorders(actor.id)]) : [null, []];
   return (
     <div className="mx-auto max-w-2xl space-y-14">
       <SectionTitle as="h1">Профиль</SectionTitle>
-      {loadout && <section className="flex items-center gap-5"><AvatarView loadout={loadout} className="cut w-28" /><Button asChild variant="outline"><Link href="/cabinet/avatar">Изменить аватар</Link></Button></section>}
+      {avatar && <section className="flex items-center gap-5"><AvatarView avatar={avatar} sizes="7rem" className="cut w-28" /><Button asChild variant="outline"><Link href="/cabinet/avatar">Изменить аватар</Link></Button></section>}
       <section>
         <h2 className="mb-5 text-2xl font-bold">Данные</h2>
         <ActionForm action={saveProfileAction} success="Профиль сохранён" label="Данные профиля">

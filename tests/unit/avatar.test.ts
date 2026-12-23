@@ -2,7 +2,8 @@ import sharp from "sharp";
 import { describe, expect, it } from "vitest";
 import { CATALOG, catalogItem, DEFAULT_LOADOUT, itemsOf, loadoutSchema, SLOTS, type CatalogItem, type Loadout } from "@/lib/avatar/catalog";
 import { composeLayers, composeSvg, describeLoadout, DIMMED_GLOW, glowOwner, innerSvg, legendaryCount } from "@/lib/avatar/compose";
-import { avatarPng, avatarSvg } from "@/lib/avatar/render";
+import { LOOKS, lookRule, looksOf } from "@/lib/avatar/looks";
+import { avatarPng, avatarSvg, wornPng } from "@/lib/avatar/render";
 import { STARTERS } from "@/lib/avatar/starters";
 import { isUnlocked } from "@/lib/gamification/rules";
 import { parseTokens } from "@/lib/tokens";
@@ -118,5 +119,23 @@ describe("PNG", () => {
     const png = await avatarPng(DEFAULT_LOADOUT, width);
     expect(png.subarray(1, 4).toString()).toBe("PNG");
     expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([width, width * 1.25]);
+  });
+});
+
+describe("готовые образы", () => {
+  it("по четыре ступени у каждого героя, первая открыта сразу, остальные за достижения", () => {
+    for (const gender of ["MALE", "FEMALE"] as const) expect(looksOf(gender).map(lookRule)).toEqual(["Доступно сразу", "Собери 3 ачивки", "Достигни 18 уровня", "Выиграй 10 схваток иппоном"]);
+    expect(new Set(LOOKS.map((l) => l.code)).size).toBe(8);
+    expect(filesIn("public/av/looks", /./)).toEqual(LOOKS.map((l) => `public${l.asset}`).sort());
+  });
+  it.each(LOOKS)("$code: кадр 4:5 и до 120 КБ", async ({ asset }) => {
+    const file = sharp(`public${asset}`);
+    expect(await file.metadata()).toMatchObject({ width: 1024, height: 1280, format: "webp" });
+    expect((await file.toBuffer()).byteLength).toBeLessThanOrEqual(120 * KB);
+  });
+  it.each([96, 256])("PNG шириной %i: образ, а не сборка", async (width) => {
+    const png = await wornPng({ loadout: DEFAULT_LOADOUT, look: "look-core-f" }, width);
+    expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([width, width * 1.25]);
+    expect(png.equals(await avatarPng(DEFAULT_LOADOUT, width))).toBe(false);
   });
 });

@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Progress } from "@/components/ui/progress";
 import { Status } from "@/components/ui/status";
-import { getApplicationsFor, getAthleteHeader, getBookings, getLoadout } from "@/lib/athletes/queries";
+import { getApplicationsFor, getAthleteHeader, getAvatar, getBookings } from "@/lib/athletes/queries";
 import { requirePage } from "@/lib/auth/guards";
 import { count, formatDateRange, plural } from "@/lib/format";
 
@@ -18,7 +18,7 @@ export const metadata: Metadata = { title: "Мой сбор" };
 
 export default async function CabinetPage() {
   const actor = await requirePage("/cabinet", "ATHLETE");
-  const [me, bookings, loadout, applications] = await Promise.all([getAthleteHeader(actor.id), getBookings(actor.id), getLoadout(actor.id), getApplicationsFor(actor.id)]);
+  const [me, bookings, avatar, applications] = await Promise.all([getAthleteHeader(actor.id), getBookings(actor.id), getAvatar(actor.id), getApplicationsFor(actor.id)]);
   if (!me) return null;
   const current = bookings.find((b) => b.phase === "live") ?? bookings.find((b) => b.phase === "next");
   const next = bookings.find((b) => b.phase === "next" && b !== current);
@@ -31,7 +31,7 @@ export default async function CabinetPage() {
           <div className="mt-2"><Progress value={me.current} max={me.needed || 1} label={`До уровня ${me.level + 1}`} /></div>
           <p className="mt-2 text-muted">{me.isMax ? "Максимальный уровень" : `Ещё ${me.left} XP до ${me.level + 1} уровня`}{me.streak > 0 && `. Серия: ${count(me.streak, ["день", "дня", "дней"])}`}</p>
         </div>
-        <Link href="/cabinet/avatar" aria-label="Открыть редактор аватара"><AvatarView loadout={loadout} className="cut" /></Link>
+        <Link href="/cabinet/avatar" aria-label="Открыть редактор аватара"><AvatarView avatar={avatar} sizes="(min-width: 768px) 14rem, 7.5rem" className="cut" /></Link>
       </section>
 
       {current ? (

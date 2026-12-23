@@ -528,6 +528,8 @@ model AvatarConfig {
   exoId      String
   beltId     String
   ocularId   String
+  /// Готовый образ из lib/avatar/looks.ts. Пусто: аватар собран из предметов
+  look       String?
   updatedAt  DateTime        @updatedAt
   backdrop   AvatarItem      @relation("Backdrop", fields: [backdropId], references: [id])
   aura       AvatarItem      @relation("Aura", fields: [auraId], references: [id])

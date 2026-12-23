@@ -1,6 +1,7 @@
 import "server-only";
-import type { MetricType } from "@prisma/client";
+import type { Gender, MetricType } from "@prisma/client";
 import { catalogItem, DEFAULT_LOADOUT, SLOTS, type Loadout } from "@/lib/avatar/catalog";
+import { findLook, type Avatar } from "@/lib/avatar/looks";
 import { addDays, daysBetween, today } from "@/lib/dates";
 import { db } from "@/lib/db";
 import { shortName } from "@/lib/format";
@@ -13,9 +14,12 @@ const configInclude = Object.fromEntries(SLOTS.map((s) => [s, { select: { code: 
 type ConfigRow = Record<(typeof SLOTS)[number], { code: string }>;
 const toLoadout = (c: ConfigRow | null | undefined): Loadout => (c ? (Object.fromEntries(SLOTS.map((s) => [s, c[s].code])) as Loadout) : DEFAULT_LOADOUT);
 
-export async function getLoadout(userId: string): Promise<Loadout> {
-  return toLoadout(await db.avatarConfig.findUnique({ where: { userId }, include: configInclude }));
+export async function getAvatar(userId: string): Promise<Avatar> {
+  const config = await db.avatarConfig.findUnique({ where: { userId }, include: configInclude });
+  return { loadout: toLoadout(config), look: findLook(config?.look)?.code ?? null };
 }
+export const getAthleteGender = async (userId: string): Promise<Gender> => (await db.athleteProfile.findUniqueOrThrow({ where: { userId }, select: { gender: true } })).gender;
+export const getLoadout = async (userId: string) => (await getAvatar(userId)).loadout;
 
 export async function getAthleteHeader(userId: string) {
   const user = await db.user.findUnique({ where: { id: userId, role: "ATHLETE" }, include: { athleteProfile: { include: { weightCategory: true, coach: { select: { firstName: true, lastName: true } } } } } });

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { GET } from "@/app/api/avatar/[userId]/route";
-import { saveAvatarAction } from "@/app/(app)/cabinet/avatar/actions";
-import { getLoadout, getOwnedItems } from "@/lib/athletes/queries";
+import { saveAvatarAction, saveLookAction } from "@/app/(app)/cabinet/avatar/actions";
+import { getAvatar, getLoadout, getOwnedItems } from "@/lib/athletes/queries";
 import { CATALOG, DEFAULT_LOADOUT, SLOTS, type Loadout } from "@/lib/avatar/catalog";
 import { db } from "@/lib/db";
 import { loginAs } from "@/tests/support/context";
@@ -43,6 +43,36 @@ describe("сохранение аватара", () => {
   it("новичку открыт ровно стартовый набор", async () => {
     const user = await makeAthlete();
     expect((await getOwnedItems(user.id)).sort()).toEqual(["aura-none", "backdrop-flat", "backdrop-tatami", "belt-white", "exo-none", "frame-lite", "gi-standard", "ocular-none", "tissue-ash", "tissue-bone"]);
+  });
+});
+
+describe("готовый образ", () => {
+  it("стартовый открыт сразу, сборка под ним сохраняется, сохранение сборки его снимает", async () => {
+    const user = await makeAthlete();
+    loginAs(user);
+    const loadout: Loadout = { ...DEFAULT_LOADOUT, tissue: "tissue-bone" };
+    await saveAvatarAction(loadout);
+    expect(await saveLookAction({ look: "look-start-f" })).toEqual({ ok: true, data: null });
+    expect(await getAvatar(user.id)).toEqual({ loadout, look: "look-start-f" });
+    await saveAvatarAction(loadout);
+    expect(await getAvatar(user.id)).toEqual({ loadout, look: null });
+  });
+  it("открывается вместе со своим предметом", async () => {
+    const user = await makeAthlete();
+    loginAs(user);
+    expect(await saveLookAction({ look: "look-champion-m" })).toMatchObject({ error: { code: "FORBIDDEN", fields: { look: "Образ закрыт" } } });
+    expect((await getAvatar(user.id)).look).toBeNull();
+    await own(user.id, ["exo-champion"]);
+    expect(await saveLookAction({ look: "look-champion-m" })).toEqual({ ok: true, data: null });
+  });
+  it("выдуманный образ, гость и чужая роль получают отказ", async () => {
+    const user = await makeAthlete();
+    expect(await saveLookAction({ look: "look-start-m" })).toMatchObject({ error: { code: "UNAUTHORIZED" } });
+    loginAs(await makeParent(user.id));
+    expect(await saveLookAction({ look: "look-start-m" })).toMatchObject({ error: { code: "FORBIDDEN" } });
+    loginAs(user);
+    expect(await saveLookAction({ look: "look-god" })).toMatchObject({ error: { code: "VALIDATION" } });
+    expect(await saveLookAction({} as { look: string })).toMatchObject({ error: { code: "VALIDATION" } });
   });
 });
 

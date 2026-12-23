@@ -42,7 +42,7 @@ test("нет связи: образ остаётся, повтор сохран�
   await signIn(page, "athlete6@arena-one.local");
   await page.goto("/cabinet/avatar");
   await page.getByRole("button", { name: "Ткань", exact: true }).click();
-  await page.locator("input[type=radio]:not([aria-disabled=true]):not(:checked)").first().focus();
+  await page.getByRole("group", { name: "Ткань" }).locator("input[type=radio]:not([aria-disabled=true]):not(:checked)").first().focus();
   await page.keyboard.press("Space");
   await page.route("**/cabinet/avatar", (route) => (route.request().method() === "POST" ? route.abort() : route.continue()));
   await page.getByRole("button", { name: "Сохранить аватар" }).click();
@@ -50,4 +50,32 @@ test("нет связи: образ остаётся, повтор сохран�
   await page.unroute("**/cabinet/avatar");
   await page.getByRole("button", { name: "Повторить" }).click();
   await expect(page.getByText("Аватар сохранён")).toBeVisible();
+});
+
+test("готовый образ: закрытый можно рассмотреть, открытый надевается и виден в кабинете, сборка возвращается", async ({ page }) => {
+  await signIn(page, "athlete7@arena-one.local");
+  await page.goto("/cabinet/avatar");
+  await page.getByRole("button", { name: "Готовые образы" }).click();
+  await page.getByRole("button", { name: "Спортсменка", exact: true }).click();
+  const group = page.getByRole("group", { name: "Готовый образ" });
+  const save = page.getByRole("button", { name: "Сохранить образ" });
+
+  await group.getByRole("radio", { name: /Чемпион/ }).check({ force: true });
+  await expect(page.getByRole("img", { name: /Аватар «Чемпион»/ })).toBeVisible();
+  await expect(page.locator("main").getByRole("status").filter({ hasText: "закрыто" })).toHaveText("Чемпион: закрыто. Выиграй 10 схваток иппоном");
+  await expect(save).toHaveCount(0);
+
+  await group.getByRole("radio", { name: /Старт/ }).check({ force: true });
+  await save.click();
+  await expect(page.getByText("Аватар сохранён")).toBeVisible();
+  await page.goto("/cabinet");
+  await expect(page.getByRole("img", { name: /Аватар «Старт»\. Спортсменка/ })).toBeVisible();
+
+  await page.goto("/cabinet/avatar");
+  await expect(group.getByRole("radio", { name: /Старт/ })).toBeChecked();
+  await page.getByRole("button", { name: "Конструктор" }).click();
+  await page.getByRole("button", { name: "Сохранить аватар" }).click();
+  await expect(page.getByText("Аватар сохранён")).toBeVisible();
+  await page.goto("/cabinet");
+  await expect(page.getByRole("img", { name: /Аватар «Старт»/ })).toHaveCount(0);
 });
