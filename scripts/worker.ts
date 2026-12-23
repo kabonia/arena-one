@@ -26,6 +26,8 @@ log.info("worker.ready");
 for (const signal of ["SIGINT", "SIGTERM"] as const) {
   process.once(signal, async () => {
     clearInterval(timer);
+    // Без связи с Redis закрытие ждало бы вечно. Недоделанную заявку подберёт следующий воркер
+    setTimeout(() => { log.warn("worker.forced_exit"); process.exit(1); }, 10_000);
     await worker.close();
     await getQueue().close();
     await db.$disconnect();
