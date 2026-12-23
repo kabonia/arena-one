@@ -5,6 +5,8 @@ type Claims = { uid: string; role: Role; sv: number };
 
 /** Часть без базы: её использует middleware. */
 export const authConfig = {
+  // Адрес сайта берётся из NEXTAUTH_URL, поэтому заголовок Host подменить его не может
+  trustHost: true,
   pages: { signIn: "/login" },
   // Токен перевыпускается при обращениях, живёт 14 дней без активности
   session: { strategy: "jwt", maxAge: 14 * 86_400, updateAge: 86_400 },

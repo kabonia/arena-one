@@ -5,7 +5,7 @@ const baseURL = `http://localhost:${PORT}`;
 /** Своя база и своя очередь: сценарии ничего не меняют в данных разработчика. Письма ложатся в .mail/. */
 const env = {
   PORT, NODE_ENV: "production", DATABASE_URL: process.env.E2E_DATABASE_URL ?? "postgresql://arena:arena@localhost:5432/arena_e2e", REDIS_URL: process.env.E2E_REDIS_URL ?? "redis://localhost:6379/3",
-  NEXTAUTH_URL: baseURL, AUTH_SECRET: "e2e-secret-for-signatures-only", AUTH_TRUST_HOST: "true", SMTP_URL: "", AI_PROVIDER: "local", AI_MODEL: "local-rules", AGENT_API_KEY: "e2e-agent-key-0123456789abcdef", AGENT_REVIEW_THRESHOLD: "0.8", AGENT_DRY_RUN: "false",
+  NEXTAUTH_URL: baseURL, AUTH_SECRET: "e2e-secret-for-signatures-only", SMTP_URL: "", AI_PROVIDER: "local", AI_MODEL: "local-rules", AGENT_API_KEY: "e2e-agent-key-0123456789abcdef", AGENT_REVIEW_THRESHOLD: "0.8", AGENT_DRY_RUN: "false",
 };
 Object.assign(process.env, { DATABASE_URL: env.DATABASE_URL });
 
